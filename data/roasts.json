@@ -17,8 +17,8 @@
       "max": 200,
       "lines": [
         "Nhìn tưởng thông minh, ai dè… thôi khỏi nói.",
-        "Tưởng như thế lào, hóa ra óc gà.",
-        "Đọc dị thì bà bán bún riêu cũng nhảy qua đầu được.",
+        "Tưởng sao, ai dè đọc như gà mắc tóc.",
+        "Đọc vậy thì bà bán bún riêu cũng nhảy qua đầu được.",
         "Chèo được một khúc rồi chìm, y chang lời hứa của người yêu cũ.",
         "Lưỡi để đâu, để quên ở nhà hả?",
         "Có cố gắng, mà cố gắng nhẹ hều.",
@@ -42,7 +42,7 @@
       "max": 700,
       "lines": [
         "Cũng ổn… ổn lòi lìa.",
-        "Wao, nhìn dị mà hông phải dị.",
+        "Ủa, nhìn vậy mà hổng phải vậy.",
         "Gần tới rồi đó, mà gần là chưa tới.",
         "Nói thiệt, thấy cũng tội, mà thôi kệ.",
         "Lưỡi dẻo nửa chừng, đầu óc nửa vời.",
@@ -53,10 +53,10 @@
       "min": 800,
       "max": 1200,
       "lines": [
-        "Ủa, ai cho phép giỏi dữ dị?",
+        "Ủa, ai cho phép giỏi dữ vậy?",
         "Dân chợ nổi gốc đây rồi, mà chắc ăn hên.",
         "Được nha, đọc rần rần như dân Cái Răng chính hiệu.",
-        "Giỏi dị sao hông đi bán hàng rong luôn?",
+        "Giỏi vậy sao hông đi bán hàng rong luôn?",
         "Thôi được, lần này công nhận."
       ]
     },
@@ -65,14 +65,14 @@
       "max": 999999,
       "lines": [
         "Thôi thua, cái lưỡi này đem ra chợ bán được đó.",
-        "Kỷ lục gì kỳ cục dị trời, ghe hàng xin rút lui.",
+        "Kỷ lục gì kỳ cục vậy trời, ghe hàng xin rút lui.",
         "Bá cháy bọ chét, cả chợ nổi vỗ tay!",
         "Lưỡi này mà đi bán vé số chắc giàu to."
       ]
     }
   ],
   "newBest": [
-    "Kỷ lục mới! Bữa nay ăn trúng cái gì dị?",
+    "Kỷ lục mới! Bữa nay ăn trúng cái gì vậy?",
     "Phá kỷ lục rồi kìa, cả chợ nổi đứng hình.",
     "Kỷ lục mới! Mà đừng tưởng bở, lần sau chưa chắc đâu."
   ]

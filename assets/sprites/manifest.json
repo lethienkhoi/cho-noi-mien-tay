@@ -1070,108 +1070,123 @@
   },
   "far_0": {
    "file": "far_0.svg",
-   "w": 67,
-   "h": 60,
+   "w": 65,
+   "h": 57,
    "ox": 32,
    "oy": 47,
    "anchors": {
     "water": [
      0,
-     2.4000000000000004
+     2.6
     ]
    }
   },
   "far_1": {
    "file": "far_1.svg",
-   "w": 67,
-   "h": 60,
+   "w": 65,
+   "h": 57,
    "ox": 32,
    "oy": 47,
    "anchors": {
     "water": [
      0,
-     2.4000000000000004
+     2.6
     ]
    }
   },
   "far_2": {
    "file": "far_2.svg",
-   "w": 67,
-   "h": 60,
+   "w": 65,
+   "h": 57,
    "ox": 32,
    "oy": 47,
    "anchors": {
     "water": [
      0,
-     2.4000000000000004
+     2.6
     ]
    }
   },
   "far_3": {
    "file": "far_3.svg",
-   "w": 67,
-   "h": 60,
+   "w": 65,
+   "h": 58,
    "ox": 32,
-   "oy": 47,
+   "oy": 48,
    "anchors": {
     "water": [
      0,
-     2.4000000000000004
+     2.6
     ]
    }
   },
   "mid_0": {
    "file": "mid_0.svg",
-   "w": 91,
-   "h": 80,
-   "ox": 44,
-   "oy": 65,
+   "w": 88,
+   "h": 76,
+   "ox": 43,
+   "oy": 63,
    "anchors": {
     "water": [
      0,
-     3.5999999999999996
+     3.6
     ]
    }
   },
   "mid_1": {
    "file": "mid_1.svg",
-   "w": 91,
-   "h": 80,
-   "ox": 44,
-   "oy": 65,
+   "w": 88,
+   "h": 76,
+   "ox": 43,
+   "oy": 63,
    "anchors": {
     "water": [
      0,
-     3.5999999999999996
+     3.6
     ]
    }
   },
   "fg_hyacinth": {
    "file": "fg_hyacinth.svg",
-   "w": 205,
-   "h": 153,
+   "w": 193,
+   "h": 80,
    "ox": 97,
-   "oy": 105
+   "oy": 61
   },
   "fg_branch": {
    "file": "fg_branch.svg",
-   "w": 128,
-   "h": 168,
-   "ox": 15,
-   "oy": 13
+   "w": 147,
+   "h": 132,
+   "ox": 43,
+   "oy": 28
   },
-  "background": {
-   "file": "background.svg",
-   "w": 390,
-   "h": 844,
+  "bank_near": {
+   "file": "bank_near.svg",
+   "w": 1040,
+   "h": 202,
    "ox": 0,
-   "oy": 0,
-   "anchors": {
-    "horizon": [
-     0,
-     250
-    ]
-   }
+   "oy": 190
+  },
+  "bank_far": {
+   "file": "bank_far.svg",
+   "w": 900,
+   "h": 134,
+   "ox": 0,
+   "oy": 130
+  },
+  "egret_up": {
+   "file": "egret_up.svg",
+   "w": 59,
+   "h": 28,
+   "ox": 33,
+   "oy": 20
+  },
+  "egret_dn": {
+   "file": "egret_dn.svg",
+   "w": 55,
+   "h": 23,
+   "ox": 29,
+   "oy": 6
   }
  },
  "vendors": [
@@ -1248,12 +1263,5 @@
    "cocky": "veh_5_cocky",
    "empty": "veh_5_empty"
   }
- ],
- "background": {
-  "sprite": "background",
-  "w": 390,
-  "h": 844,
-  "horizon": 250,
-  "waterBottom": "#17777a"
- }
+ ]
 }

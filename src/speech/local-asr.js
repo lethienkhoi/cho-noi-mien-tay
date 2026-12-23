@@ -60,7 +60,7 @@ export class LocalSpeechInput extends EventTarget {
     }
     if (!this.worker) {
       try {
-        this.worker = new Worker(new URL('asr-worker.js?v=e2f13414', HERE));
+        this.worker = new Worker(new URL('asr-worker.js?v=54e2da89', HERE));
       } catch (e) {
         this.loadState = 'error';
         this.emit('load-error', { code: 'init', message: String(e.message || e) });
@@ -111,6 +111,9 @@ export class LocalSpeechInput extends EventTarget {
     this.worker.postMessage({ type: 'context', id: this.curId, hotwords, maxSec });
   }
 
+  // các cụm chữ còn thiếu của câu: đoạn nghe kế tiếp được gợi ý đúng mấy chữ này
+  setHint(list) { if (this.worker && this.curId) this.worker.postMessage({ type: 'hint', id: this.curId, hotwords: list.map(hotwordText).filter(Boolean).slice(0, 12).join('/') }); }
+
   // ---------------------------------------------------------------- micro
   // Gọi trong cử chỉ bấm: tạo/resume AudioContext NGAY (iOS), xin micro, nối worklet -> worker.
   start({ gesture = true } = {}) {
@@ -139,7 +142,7 @@ export class LocalSpeechInput extends EventTarget {
     const constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } };
     navigator.mediaDevices.getUserMedia(constraints).then(async (stream) => {
       if (!this.want) { stream.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {}); this.state = 'idle'; return; }
-      await ctx.audioWorklet.addModule(new URL('mic-worklet.js?v=e2f13414', HERE));
+      await ctx.audioWorklet.addModule(new URL('mic-worklet.js?v=54e2da89', HERE));
       const src = ctx.createMediaStreamSource(stream);
       const node = new AudioWorkletNode(ctx, 'cho-noi-mic', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' });
       node.port.onmessage = (e) => this.onAudio(e.data);
@@ -220,6 +223,7 @@ export class SpeechSwitch extends EventTarget {
   start(o) { if (this.inner) this.inner.start(o); }
   stop() { if (this.inner) this.inner.stop(); }
   setContext(p, o) { if (this.inner && this.inner.setContext) this.inner.setContext(p, o); }
+  setHint(l) { if (this.inner && this.inner.setHint) this.inner.setHint(l); }
   release() { if (!this.inner) return; if (this.inner.release) this.inner.release(); else this.inner.stop(); }
 }
 

@@ -2,9 +2,9 @@
 // B5: bố cục chạy ngang kiểu game khủng long trong khung dọc — ghe mình cố định bên trái, ghe hàng chạy từ phải sang
 // trên cùng một làn nước. API giọng nói (B4): game.onPhraseMatched(roundId, { dialect: boolean }).
 // Sự kiện (game.addEventListener): state, round, matched, landed, tier, crash, over, pause, taunt.
-import { CONFIG } from '../config.js?v=e2f13414';
-import { PhrasePicker, roundTime, levelForPasses } from './phrases.js?v=e2f13414';
-import { loadBest, recordScore } from './storage.js?v=e2f13414';
+import { CONFIG } from '../config.js?v=54e2da89';
+import { PhrasePicker, roundTime, levelForPasses } from './phrases.js?v=54e2da89';
+import { loadBest, recordScore } from './storage.js?v=54e2da89';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (t) => Math.max(0, Math.min(1, t));
@@ -74,7 +74,7 @@ export class Game extends EventTarget {
   heroScale(tier = this.tier) {
     const v = this.manifest.vehicles[tier] || this.manifest.vehicles[0];
     const m = this.manifest.sprites[v.play || v.sprite] || { w: 251 };
-    return CONFIG.HERO_W / m.w;
+    return (CONFIG.HERO_WS[tier] || CONFIG.HERO_W) / m.w;
   }
   // phần thân ghe mình bên trái / phải tâm (u)
   heroExt() {

@@ -1,0 +1,627 @@
+{
+  "_note": "ĐÃ DUYỆT 2026-11-13. chinhTa = chữ đúng chính tả, phienAm = chữ phiên âm giọng miền Tây (hiện to để đọc theo). level: 1 dễ, 2 vừa, 3 khó, 4 rất khó, 5 siêu khó.",
+  "rules": "r→g (trước i, e, ê viết gh), v→d, tr→ch, đuôi -n→-ng, đuôi -t→-c, qu→w, về→dìa, rồi→gồi, hết→hớc",
+  "phrases": [
+    {
+      "id": 1,
+      "stall": "ca-dong",
+      "stallName": "Ghe cá đồng",
+      "icon": "Con cá rô",
+      "chinhTa": "Cá rô",
+      "phienAm": "Cá gô",
+      "level": 1
+    },
+    {
+      "id": 2,
+      "stall": "bun-rieu",
+      "stallName": "Ghe bún riêu",
+      "icon": "Tô bún riêu",
+      "chinhTa": "Bún riêu",
+      "phienAm": "Búng ghiêu",
+      "level": 1
+    },
+    {
+      "id": 3,
+      "stall": "rau",
+      "stallName": "Ghe rau",
+      "icon": "Bó rau muống",
+      "chinhTa": "Rau muống",
+      "phienAm": "Gau muốn",
+      "level": 1
+    },
+    {
+      "id": 4,
+      "stall": "trai-cay",
+      "stallName": "Ghe trái cây",
+      "icon": "Trái sầu riêng",
+      "chinhTa": "Sầu riêng",
+      "phienAm": "Sầu ghiêng",
+      "level": 1
+    },
+    {
+      "id": 5,
+      "stall": "nuoc",
+      "stallName": "Ghe nước",
+      "icon": "Ly nước mía",
+      "chinhTa": "Nước mía rẻ rề",
+      "phienAm": "Nước mía ghẻ ghề",
+      "level": 1
+    },
+    {
+      "id": 6,
+      "stall": "banh",
+      "stallName": "Ghe bánh",
+      "icon": "Đòn bánh tét",
+      "chinhTa": "Bánh tét lá cẩm",
+      "phienAm": "Bánh téc lá cẩm",
+      "level": 2
+    },
+    {
+      "id": 7,
+      "stall": "com-tam",
+      "stallName": "Ghe cơm tấm",
+      "icon": "Dĩa cơm sườn",
+      "chinhTa": "Cơm tấm sườn bì",
+      "phienAm": "Cơm tấm sừng bì",
+      "level": 2
+    },
+    {
+      "id": 8,
+      "stall": "ca-phe",
+      "stallName": "Ghe cà phê",
+      "icon": "Ly cà phê đá",
+      "chinhTa": "Cà phê sữa đá vô liền",
+      "phienAm": "Cà phe sữa đá dô liềng",
+      "level": 2
+    },
+    {
+      "id": 9,
+      "stall": "ca-dong",
+      "stallName": "Ghe cá đồng",
+      "icon": "Rổ cá rô",
+      "chinhTa": "Cá rô kho tộ ăn hết nồi",
+      "phienAm": "Cá gô kho tộ ăng hớt nồi",
+      "level": 2
+    },
+    {
+      "id": 10,
+      "stall": "hu-tieu",
+      "stallName": "Ghe hủ tiếu",
+      "icon": "Tô hủ tiếu",
+      "chinhTa": "Hủ tiếu ngon quá trời",
+      "phienAm": "Hủ tíu ngon wá chời",
+      "level": 2
+    },
+    {
+      "id": 11,
+      "stall": "snack",
+      "stallName": "Ghe snack",
+      "icon": "Xâu bánh tráng, kẹo kéo",
+      "chinhTa": "Bánh tráng kẹo kéo, vui quá ráng ăn",
+      "phienAm": "Bánh tráng kẹo kéo, dui wá gáng ăng",
+      "level": 3
+    },
+    {
+      "id": 12,
+      "stall": "trai-cay",
+      "stallName": "Ghe trái cây",
+      "icon": "Chôm chôm, măng cụt",
+      "chinhTa": "Chôm chôm măng cụt, rớt xuống sông rồi",
+      "phienAm": "Chôm chôm măng cục, gớt xuống sông gồi",
+      "level": 3
+    },
+    {
+      "id": 13,
+      "stall": "bun-rieu",
+      "stallName": "Ghe bún riêu",
+      "icon": "Nồi riêu cua",
+      "chinhTa": "Bún riêu cua rau răm, vừa ăn vừa run",
+      "phienAm": "Búng ghiêu cua gau găm, dừa ăng dừa gung",
+      "level": 3
+    },
+    {
+      "id": 14,
+      "stall": "lau-mam",
+      "stallName": "Ghe lẩu mắm",
+      "icon": "Nồi lẩu, bông điên điển",
+      "chinhTa": "Lẩu mắm bông điên điển, ăn một lần nhớ hoài",
+      "phienAm": "Lẩu mắm bông điêng điểng, ăng mộc lầng nhớ quài",
+      "level": 3
+    },
+    {
+      "id": 15,
+      "stall": "vit",
+      "stallName": "Ghe vịt",
+      "icon": "Con vịt quay",
+      "chinhTa": "Vịt về rồi, vịt vô vườn rau",
+      "phienAm": "Dịch dìa gồi, dịch dô dường gau",
+      "level": 3
+    },
+    {
+      "id": 16,
+      "stall": "ca-dong",
+      "stallName": "Ghe cá đồng",
+      "icon": "Cá rô, rổ, rá",
+      "chinhTa": "Con cá rô bỏ trong rổ. Rổ rách, cá rô ra rạch",
+      "phienAm": "Con cá gô bỏ trong gổ. Gổ gách, cá gô ga gạch",
+      "level": 4
+    },
+    {
+      "id": 17,
+      "stall": "ruou",
+      "stallName": "Ghe rượu",
+      "icon": "Bình rượu đế",
+      "chinhTa": "Rượu ra rồi, rót ra ly. Ráng vô một ly rồi về",
+      "phienAm": "Gụ ga gồi, góc ga ly. Gáng dô mộc ly gồi dìa",
+      "level": 4
+    },
+    {
+      "id": 18,
+      "stall": "com-tam",
+      "stallName": "Ghe cơm tấm",
+      "icon": "Cơm, sườn, trứng",
+      "chinhTa": "Cơm tấm sườn bì chả, thêm trứng ốp la. Ăn rồi vui vẻ ra về",
+      "phienAm": "Cơm tấm sừng bì chả, thêm chứng ốp la. Ăng gồi dui dẻ ga dìa",
+      "level": 4
+    },
+    {
+      "id": 19,
+      "stall": "ca-dong",
+      "stallName": "Ghe cá đồng",
+      "icon": "Rổ rá cá rô",
+      "chinhTa": "Rổ rá rách rồi, rô rớt ra rạch",
+      "phienAm": "Gổ gá gách gồi, gô gớt ga gạch",
+      "level": 3
+    },
+    {
+      "id": 20,
+      "stall": "hu-tieu",
+      "stallName": "Ghe hủ tiếu",
+      "icon": "Tô hủ tiếu",
+      "chinhTa": "Hủ tiếu ráng rưới rau, rưới rồi rinh ra",
+      "phienAm": "Hủ tíu gáng gưới gau, gưới gồi ghinh ga",
+      "level": 3
+    },
+    {
+      "id": 21,
+      "stall": "rau",
+      "stallName": "Ghe rau",
+      "icon": "Bó rau răm",
+      "chinhTa": "Rau răm rẻ rề, rau ráp rau rút rộn ràng",
+      "phienAm": "Gau găm ghẻ ghề, gau gáp gau gúc gộn gàng",
+      "level": 4
+    },
+    {
+      "id": 22,
+      "stall": "vit",
+      "stallName": "Ghe vịt",
+      "icon": "Con vịt vàng",
+      "chinhTa": "Vịt vàng về vườn, vịt vô vũng vui vẻ",
+      "phienAm": "Dịch dàng dìa dường, dịch dô dũng dui dẻ",
+      "level": 4
+    },
+    {
+      "id": 23,
+      "stall": "nuoc",
+      "stallName": "Ghe nước",
+      "icon": "Ly nước mía",
+      "chinhTa": "Nước mía rót ra, rót rồi rót nữa, rót rớt ra ruộng",
+      "phienAm": "Nước mía góc ga, góc gồi góc nữa, góc gớt ga guộng",
+      "level": 4
+    },
+    {
+      "id": 24,
+      "stall": "banh",
+      "stallName": "Ghe bánh",
+      "icon": "Bánh tét, bánh tráng",
+      "chinhTa": "Bánh tét bánh tráng, bán rẻ bán rề, bán về bán vội",
+      "phienAm": "Bánh téc bánh tráng, báng ghẻ báng ghề, báng dìa báng dội",
+      "level": 4
+    },
+    {
+      "id": 25,
+      "stall": "ca-phe",
+      "stallName": "Ghe cà phê",
+      "icon": "Cà phê vợt",
+      "chinhTa": "Cà phê vợt về, vợt vô vợt ra vui vẻ vô cùng",
+      "phienAm": "Cà phe dợc dìa, dợc dô dợc ga dui dẻ dô cùng",
+      "level": 4
+    },
+    {
+      "id": 26,
+      "stall": "lau-mam",
+      "stallName": "Ghe lẩu mắm",
+      "icon": "Nồi lẩu mắm",
+      "chinhTa": "Lẩu mắm rau rừng, rau răm rau rút, rửa rồi rưới ra",
+      "phienAm": "Lẩu mắm gau gừng, gau găm gau gúc, gửa gồi gưới ga",
+      "level": 4
+    },
+    {
+      "id": 27,
+      "stall": "ca-dong",
+      "stallName": "Ghe cá đồng",
+      "icon": "Cá rô, rơm, rổ",
+      "chinhTa": "Con rô rúc rơm, rơm rạ rối rắm, rô rúc rồi ra, rớt vô rổ vịt",
+      "phienAm": "Con gô gúc gơm, gơm gạ gối gắm, gô gúc gồi ga, gớt dô gổ dịch",
+      "level": 5
+    },
+    {
+      "id": 28,
+      "stall": "nuoc",
+      "stallName": "Ghe nước",
+      "icon": "Ly nước mía",
+      "chinhTa": "Chèn đét ơi",
+      "phienAm": "Chèng đéc ơi",
+      "level": 1
+    },
+    {
+      "id": 29,
+      "stall": "banh",
+      "stallName": "Ghe bánh",
+      "icon": "Đòn bánh tét",
+      "chinhTa": "Mèn đét ơi",
+      "phienAm": "Mèng đéc ơi",
+      "level": 1
+    },
+    {
+      "id": 30,
+      "stall": "com-tam",
+      "stallName": "Ghe cơm tấm",
+      "icon": "Dĩa cơm sườn",
+      "chinhTa": "Hết sẩy",
+      "phienAm": "Hớc sẩy",
+      "level": 1
+    },
+    {
+      "id": 31,
+      "stall": "trai-cay",
+      "stallName": "Ghe trái cây",
+      "icon": "Trái sầu riêng",
+      "chinhTa": "Rẻ quá trời",
+      "phienAm": "Ghẻ wá chời",
+      "level": 1
+    },
+    {
+      "id": 32,
+      "stall": "hu-tieu",
+      "stallName": "Ghe hủ tiếu",
+      "icon": "Tô hủ tiếu",
+      "chinhTa": "Chèn đét ơi, ngon quá trời",
+      "phienAm": "Chèng đéc ơi, ngon wá chời",
+      "level": 2
+    },
+    {
+      "id": 33,
+      "stall": "com-tam",
+      "stallName": "Ghe cơm tấm",
+      "icon": "Dĩa cơm sườn",
+      "chinhTa": "Hết sẩy con bà bảy",
+      "phienAm": "Hớc sẩy con bà bảy",
+      "level": 2
+    },
+    {
+      "id": 34,
+      "stall": "rau",
+      "stallName": "Ghe rau",
+      "icon": "Bó rau muống",
+      "chinhTa": "Mèn đét ơi, rau rẻ rề",
+      "phienAm": "Mèng đéc ơi, gau ghẻ ghề",
+      "level": 2
+    },
+    {
+      "id": 35,
+      "stall": "bun-rieu",
+      "stallName": "Ghe bún riêu",
+      "icon": "Tô bún riêu",
+      "chinhTa": "Vô đây ăn bún riêu nè",
+      "phienAm": "Dô đây ăng búng ghiêu nè",
+      "level": 2
+    },
+    {
+      "id": 36,
+      "stall": "ruou",
+      "stallName": "Ghe rượu",
+      "icon": "Bình rượu đế",
+      "chinhTa": "Trời đất ơi, rượu ra rồi, về thôi",
+      "phienAm": "Chời đấc ơi, gụ ga gồi, dìa thôi",
+      "level": 3
+    },
+    {
+      "id": 37,
+      "stall": "ca-phe",
+      "stallName": "Ghe cà phê",
+      "icon": "Ly cà phê đá",
+      "chinhTa": "Cà phê vô liền",
+      "phienAm": "Cà phe dô liềng",
+      "level": 1
+    },
+    {
+      "id": 38,
+      "stall": "nuoc",
+      "stallName": "Ghe nước",
+      "icon": "Ly trà đá",
+      "chinhTa": "Trà đá nè",
+      "phienAm": "Chà đá nè",
+      "level": 1
+    },
+    {
+      "id": 39,
+      "stall": "snack",
+      "stallName": "Ghe snack",
+      "icon": "Bịch bánh tráng trộn",
+      "chinhTa": "Bánh tráng trộn",
+      "phienAm": "Bánh tráng chộng",
+      "level": 1
+    },
+    {
+      "id": 40,
+      "stall": "trai-cay",
+      "stallName": "Ghe trái cây",
+      "icon": "Chùm chôm chôm",
+      "chinhTa": "Trái chôm chôm",
+      "phienAm": "Chái chôm chôm",
+      "level": 1
+    },
+    {
+      "id": 41,
+      "stall": "ca-dong",
+      "stallName": "Ghe cá đồng",
+      "icon": "Con cá lóc",
+      "chinhTa": "Cá lóc nướng trui",
+      "phienAm": "Cá lóc nướng chui",
+      "level": 1
+    },
+    {
+      "id": 42,
+      "stall": "vit",
+      "stallName": "Ghe vịt",
+      "icon": "Nồi vịt nấu chao",
+      "chinhTa": "Vịt nấu chao",
+      "phienAm": "Dịch nấu chao",
+      "level": 1
+    },
+    {
+      "id": 43,
+      "stall": "lau-mam",
+      "stallName": "Ghe lẩu mắm",
+      "icon": "Nồi lẩu mắm",
+      "chinhTa": "Quá trời ngon",
+      "phienAm": "Wá chời ngon",
+      "level": 1
+    },
+    {
+      "id": 44,
+      "stall": "rau",
+      "stallName": "Ghe rau",
+      "icon": "Bó rau rừng",
+      "chinhTa": "Rau rừng",
+      "phienAm": "Gau gừng",
+      "level": 1
+    },
+    {
+      "id": 45,
+      "stall": "ca-phe",
+      "stallName": "Ghe cà phê",
+      "icon": "Ly cà phê vợt",
+      "chinhTa": "Cà phê vợt ngon quá trời",
+      "phienAm": "Cà phe dợc ngon wá chời",
+      "level": 2
+    },
+    {
+      "id": 46,
+      "stall": "snack",
+      "stallName": "Ghe snack",
+      "icon": "Bịch bánh tráng trộn",
+      "chinhTa": "Bánh tráng trộn ăn vui quá",
+      "phienAm": "Bánh tráng chộng ăng dui wá",
+      "level": 2
+    },
+    {
+      "id": 47,
+      "stall": "nuoc",
+      "stallName": "Ghe nước",
+      "icon": "Ly trà đá",
+      "chinhTa": "Trà đá miễn phí nè trời",
+      "phienAm": "Chà đá miễng phí nè chời",
+      "level": 2
+    },
+    {
+      "id": 48,
+      "stall": "ca-dong",
+      "stallName": "Ghe cá đồng",
+      "icon": "Nồi cá kho tiêu",
+      "chinhTa": "Cá rô đồng kho tiêu",
+      "phienAm": "Cá gô đồng kho tiêu",
+      "level": 2
+    },
+    {
+      "id": 49,
+      "stall": "vit",
+      "stallName": "Ghe vịt",
+      "icon": "Con vịt quay",
+      "chinhTa": "Vịt quay vàng ruộm",
+      "phienAm": "Dịch wai dàng guộm",
+      "level": 2
+    },
+    {
+      "id": 50,
+      "stall": "trai-cay",
+      "stallName": "Ghe trái cây",
+      "icon": "Rổ trái cây",
+      "chinhTa": "Trái cây vườn nhà, rẻ rề",
+      "phienAm": "Chái cây dường nhà, ghẻ ghề",
+      "level": 2
+    },
+    {
+      "id": 51,
+      "stall": "hu-tieu",
+      "stallName": "Ghe hủ tiếu",
+      "icon": "Tô hủ tiếu",
+      "chinhTa": "Hủ tiếu Mỹ Tho đây",
+      "phienAm": "Hủ tíu Mỹ Tho đây",
+      "level": 2
+    },
+    {
+      "id": 52,
+      "stall": "lau-mam",
+      "stallName": "Ghe lẩu mắm",
+      "icon": "Nồi lẩu cá linh",
+      "chinhTa": "Lẩu mắm cá linh về rồi",
+      "phienAm": "Lẩu mắm cá linh dìa gồi",
+      "level": 2
+    },
+    {
+      "id": 53,
+      "stall": "bun-rieu",
+      "stallName": "Ghe bún riêu",
+      "icon": "Tô bún riêu",
+      "chinhTa": "Bún riêu ăn rồi còn muốn ăn nữa",
+      "phienAm": "Búng ghiêu ăng gồi còng muốn ăng nữa",
+      "level": 3
+    },
+    {
+      "id": 54,
+      "stall": "rau",
+      "stallName": "Ghe rau",
+      "icon": "Bó rau rền",
+      "chinhTa": "Rau muống rau rền, rẻ quá rẻ",
+      "phienAm": "Gau muống gau ghềng, ghẻ wá ghẻ",
+      "level": 3
+    },
+    {
+      "id": 55,
+      "stall": "ca-phe",
+      "stallName": "Ghe cà phê",
+      "icon": "Ly cà phê vợt",
+      "chinhTa": "Cà phê vợt về rồi, vô uống một ly",
+      "phienAm": "Cà phe dợc dìa gồi, dô uống mộc ly",
+      "level": 3
+    },
+    {
+      "id": 56,
+      "stall": "vit",
+      "stallName": "Ghe vịt",
+      "icon": "Con vịt vàng",
+      "chinhTa": "Vịt vàng vô vườn, vợ về vội vàng",
+      "phienAm": "Dịch dàng dô dường, dợ dìa dội dàng",
+      "level": 3
+    },
+    {
+      "id": 57,
+      "stall": "trai-cay",
+      "stallName": "Ghe trái cây",
+      "icon": "Rổ trái cây",
+      "chinhTa": "Trái cây trên ghe, trưa trời rẻ rề",
+      "phienAm": "Chái cây chêng ghe, chưa chời ghẻ ghề",
+      "level": 3
+    },
+    {
+      "id": 58,
+      "stall": "snack",
+      "stallName": "Ghe snack",
+      "icon": "Cây kẹo kéo",
+      "chinhTa": "Kẹo kéo kéo hoài, kéo rồi kéo nữa",
+      "phienAm": "Kẹo kéo kéo quài, kéo gồi kéo nữa",
+      "level": 3
+    },
+    {
+      "id": 59,
+      "stall": "ruou",
+      "stallName": "Ghe rượu",
+      "icon": "Bình rượu đế",
+      "chinhTa": "Rượu rót ra rồi, ráng rót ra, rót rồi rót nữa",
+      "phienAm": "Gụ góc ga gồi, gáng góc ga, góc gồi góc nữa",
+      "level": 4
+    },
+    {
+      "id": 60,
+      "stall": "com-tam",
+      "stallName": "Ghe cơm tấm",
+      "icon": "Dĩa cơm tấm",
+      "chinhTa": "Trưa trời trật trợt, trèo lên trên ghe cơm tấm",
+      "phienAm": "Chưa chời chậc chợc, chèo lêng chêng ghe cơm tấm",
+      "level": 4
+    },
+    {
+      "id": 61,
+      "stall": "ca-dong",
+      "stallName": "Ghe cá đồng",
+      "icon": "Rổ cá rô",
+      "chinhTa": "Rổ rá rách rồi, rô rớt ra rạch, rạch rộng rô rúc, rô rời rổ rá",
+      "phienAm": "Gổ gá gách gồi, gô gớt ga gạch, gạch gộng gô gúc, gô gời gổ gá",
+      "level": 5
+    },
+    {
+      "id": 62,
+      "stall": "vit",
+      "stallName": "Ghe vịt",
+      "icon": "Bầy vịt",
+      "chinhTa": "Vịt về vườn vội, vợ vác vá vô, vịt vỗ vai vợ, vợ vui vẻ về",
+      "phienAm": "Dịch dìa dường dội, dợ dác dá dô, dịch dỗ dai dợ, dợ dui dẻ dìa",
+      "level": 5
+    }
+  ],
+  "taunts": {
+    "jumpedOver": [
+      "Mèn đét ơi, cái thằng quỷ sứ!",
+      "Trời đất ơi, bộ ghe tui là cái cầu hả?",
+      "Nhảy dị đổ nồi nước lèo của tui gồi!",
+      "Đồ cà chớn, dìa tui méc má mầy!",
+      "Trời đất quỷ thần ơi, nhảy qua đầu tui luôn!",
+      "Cha nội, nhảy gì mà như con cóc dị?",
+      "Mắc dịch, văng nước vô nồi bún của tui gồi!",
+      "Ê ê, ghe tui chớ bộ cái cầu khỉ hả?",
+      "Bà nội ơi, hú hồn chim én!",
+      "Dzô duyên dễ sợ, hông hỏi một tiếng!",
+      "Đồ quỷ sứ, làm tui rớt cái vá!",
+      "Nhảy giỏi dữ, bữa nào nhảy dìa nhà vợ luôn đi!",
+      "Hết hồn hết vía, tưởng đâu cá lóc nhảy!"
+    ],
+    "crash": [
+      "Chèn đéc ơi, chạy ghe kiểu gì dị chời!",
+      "Úi chời ơi, đổ hết gồi, đền đi mầy!",
+      "Mắt mũi để đâu dị cha nội!",
+      "Trời ơi đất hỡi, chìm ghe tui gồi!",
+      "Chạy ghe hay chạy giặc dị cha?",
+      "Đền! Đền nguyên nồi bún riêu cho tui!",
+      "Mắt để sau ót hả trời?",
+      "Đụng cái rầm, rớt hết hàng họ gồi!",
+      "Thôi xong, bữa nay khỏi bán buôn gì nữa!",
+      "Lái ghe kiểu này dìa quê cày ruộng đi!",
+      "Đồ cà chớn cà cháo, đụng ghe người ta!",
+      "Hông biết đọc thì để tui đọc dùm cho!"
+    ]
+  },
+  "vehicles": [
+    {
+      "tier": 0,
+      "id": "ghe",
+      "name": "Ghe chèo"
+    },
+    {
+      "tier": 1,
+      "id": "cano-may",
+      "name": "Cano máy"
+    },
+    {
+      "tier": 2,
+      "id": "cano-dien",
+      "name": "Cano điện"
+    },
+    {
+      "tier": 3,
+      "id": "du-thuyen",
+      "name": "Du thuyền"
+    },
+    {
+      "tier": 4,
+      "id": "may-bay",
+      "name": "Máy bay"
+    },
+    {
+      "tier": 5,
+      "id": "tau-vu-tru",
+      "name": "Tàu vũ trụ"
+    }
+  ]
+}

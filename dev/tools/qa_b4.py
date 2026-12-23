@@ -99,6 +99,8 @@ def say(pg, text, final=False, new=False): return ev(pg, '([t, f, n]) => __srSay
 def phrase(pg): return ev(pg, '({ct: game.round.phrase.chinhTa, pa: game.round.phrase.phienAm, id: game.round.id})')
 def said_count(pg): return ev(pg, 'document.querySelectorAll("#phrase-big .w.said").length')
 def start(pg):
+    # chỉ rút câu có âm miền Tây để thử được điểm thưởng
+    ev(pg, 'game.picker.list = game.data.phrases.filter((p) => p.chinhTa !== p.phienAm)')
     pg.click('#btn-start'); wait_state(pg, 'playing')
 
 

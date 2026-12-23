@@ -1,7 +1,7 @@
 // Khung chữ dưới: phiên âm to (âm đổi tô đỏ) + chính tả nhỏ trong ngoặc + thanh thời gian
 // + dòng "Đang nghe: …" (B4) và tô dần các chữ đã đọc đúng. Không bao giờ hiện câu kế tiếp.
-import { phoneticSegments } from '../game/phrases.js?v=e2f13414';
-import { CONFIG } from '../config.js?v=e2f13414';
+import { phoneticSegments } from '../game/phrases.js?v=54e2da89';
+import { CONFIG } from '../config.js?v=54e2da89';
 
 // cỡ chữ (px ở khung 390) theo độ dài câu phiên âm
 function fontSizeFor(text) {
@@ -10,7 +10,8 @@ function fontSizeFor(text) {
   if (n <= 16) return 46;
   if (n <= 24) return 38;
   if (n <= 36) return 32;
-  return 27;
+  if (n <= 60) return 27;
+  return 23;
 }
 
 export class Panel {
@@ -24,7 +25,7 @@ export class Panel {
     this.chips = root.querySelector('#chips');
     this.heard = root.querySelector('#heard');
     this.heardText = root.querySelector('#heard-text');
-    this.words = []; this.progress = 0;
+    this.words = []; this.gotKey = '';
     this.lastFrac = -1; this.pulseTimer = 0;
   }
   show(on) { this.el.hidden = !on; }
@@ -44,8 +45,9 @@ export class Panel {
       this.big.appendChild(ws);
       if (/[\p{L}\p{N}]/u.test(w)) this.words.push(ws);
     });
-    this.progress = 0;
+    this.gotKey = '';
     this.small.textContent = `(${p.chinhTa})`;
+    this.small.hidden = p.chinhTa === p.phienAm;      // chữ giống chính tả thì khỏi lặp lại
     this.el.style.setProperty('--fs', size || fontSizeFor(p.phienAm));
     this.small.style.fontSize = p.chinhTa.length > 36 ? 'calc(16px * var(--u))' : '';
   }
@@ -77,11 +79,13 @@ export class Panel {
     this.heard.hidden = false; // giữ dòng máy nghe được để người chơi biết sai chỗ nào
   }
 
-  // số chữ đầu câu đã đọc đúng
-  setProgress(k) {
-    if (k === this.progress) return;
-    this.progress = k;
-    this.words.forEach((w, i) => w.classList.toggle('said', i < k));
+  // từng chữ đã đọc đúng thì khoá xanh; chữ bị sót (đã đọc qua chữ sau nó) gạch chân đỏ để biết mà đọc bù
+  setGot(got) {
+    const key = got.map((g) => (g ? 1 : 0)).join('');
+    if (key === this.gotKey) return;
+    this.gotKey = key;
+    const last = got.lastIndexOf(true);
+    this.words.forEach((w, i) => { w.classList.toggle('said', !!got[i]); w.classList.toggle('miss', !got[i] && i < last); });
   }
 
   setHeard(text) {

@@ -114,6 +114,7 @@ body { position: fixed; inset: 0; display: flex; justify-content: center; align-
 /* ---- B4: giọng nói ---- */
 .phrase-big .w { transition: color .12s; }
 .phrase-big .w.said, .phrase-big .w.said .hl { color: var(--green); }
+.phrase-big .w.miss { text-decoration: underline wavy var(--acc) calc(2.5px * var(--u)); text-underline-offset: .12em; text-decoration-skip-ink: none; }
 
 .heard { display: flex; align-items: center; gap: calc(6px * var(--u)); min-height: calc(18px * var(--u)); margin-top: calc(-2px * var(--u));
   font-size: calc(13px * var(--u)); line-height: 1.2; color: var(--muted); white-space: nowrap; overflow: hidden; }

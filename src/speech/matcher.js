@@ -3,6 +3,7 @@
 // Một câu khớp khi trong transcript có một dãy chữ liên tiếp, đúng thứ tự, đủ số chữ của câu. Mỗi vị trí được chấm điểm
 // so với chữ chính tả HOẶC chữ phiên âm cùng vị trí (lấy điểm cao hơn):
 //   1    trùng chính xác;
+//   0.95 cùng âm theo giọng miền Tây (xem southern());
 //   0.75 chỉ sai dấu thanh (máy nghe iPhone hay nhầm dấu);
 //   0.5  sai 1 ký tự nhưng cùng phụ âm đầu (chữ dài ≥ 3 ký tự);
 //   0    sai chữ / sai phụ âm đầu.
@@ -12,6 +13,8 @@
 // dialect = có ít nhất một vị trí (chính tả ≠ phiên âm) mà chữ nghe được trùng CHÍNH XÁC dạng phiên âm.
 
 export const PASS_AVG = 0.8;
+// câu 2–3 chữ: máy nghe ít ngữ cảnh nên hay lệch, nới tay hơn (lệch một chữ gần đúng vẫn qua)
+export const passAvg = (n) => (n <= 3 ? 0.7 : PASS_AVG);
 
 const DIGITS = { 0: 'không', 1: 'một', 2: 'hai', 3: 'ba', 4: 'bốn', 5: 'năm', 6: 'sáu', 7: 'bảy', 8: 'tám', 9: 'chín', 10: 'mười' };
 
@@ -45,12 +48,39 @@ function lev1(a, b) { // khoảng cách sửa có ≤ 1 không
   return d + (a.length - i) + (b.length - j) <= 1;
 }
 
+// Giọng miền Tây (2026-12-23): bảng chữ không còn viết âm kiểu "ăng, mộc, téc" nữa, nên bộ chấm tự hiểu giọng:
+// v/gi=d, r=g, tr=ch, s=x, qu=w; đuôi n=ng, t=c; ngã=hỏi. Hai chữ gập về cùng một dạng thì coi như đọc đúng.
+const ON = { gi: 'd', v: 'd', r: 'g', tr: 'ch', s: 'x', qu: 'w', gh: 'g' };
+const foldCache = new Map();
+export function southern(w) {
+  let r = foldCache.get(w);
+  if (r !== undefined) return r;
+  r = w.normalize('NFD').replace(/\u0303/g, '\u0309').normalize('NFC');
+  const on = onset(r);
+  if (ON[on] && r.length > on.length) r = ON[on] + r.slice(on.length);
+  r = r.replace(/n$/, 'ng').replace(/t$/, 'c');
+  if (foldCache.size > 4000) foldCache.clear();
+  foldCache.set(w, r);
+  return r;
+}
+// chữ nghe được mang rõ giọng miền Tây so với chính tả (đổi phụ âm đầu hoặc đuôi đúng chiều)
+export function isSouthernForm(heard, ct) {
+  if (heard === ct || southern(heard) !== southern(ct)) return false;
+  const a = onset(ct), b = onset(heard);
+  if (a !== b) return (ON[a] === b) || (a === 'v' && b === 'gi');
+  return (/n$/.test(ct) && /ng$/.test(heard)) || (/t$/.test(ct) && /c$/.test(heard));
+}
+
 // Điểm của một chữ nghe được so với chữ đích (xem bảng ở đầu file).
 export function wordScore(heard, target) {
   if (heard === target) return 1;
+  if (southern(heard) === southern(target)) return 0.95;
   const h = detone(heard), t = detone(target);
   if (h === t) return 0.75;
   if (t.length >= 3 && onset(h) === onset(t) && lev1(h, t)) return 0.5;
+  // máy nghe lộn phụ âm đầu nhưng vần và dấu y nguyên (gỏi → hỏi)
+  const rh = southern(heard).slice(onset(southern(heard)).length), rt = southern(target).slice(onset(southern(target)).length);
+  if (rt.length >= 2 && rh === rt) return 0.5;
   return 0;
 }
 // giữ tên cũ cho chỗ khác dùng: 0 = trùng, Infinity = không tính được
@@ -69,6 +99,39 @@ export function preparePhrase(phrase) {
 // Giới hạn chữ chen: tối đa MAX_GAP_WORDS(n) chữ lạ trong cả đoạn khớp, để nói lung tung không tự lọt qua.
 export const MAX_GAP_WORDS = (n) => 2 * n + 4;
 
+// Câu dài được máy nghe SÓT vài chữ (2026-12-23: một chữ máy nghe lộn trong câu 12 chữ là đụng oan). Câu dưới 7 chữ phải đủ.
+// Trong số được sót, chữ CUỐI câu sót tối đa 1 — nhờ vậy câu dài nhảy ngay khi đọc gần xong, không chờ chữ chót.
+export const MAX_MISS = (n) => (n >= 14 ? 3 : n >= 10 ? 2 : n >= 7 ? 1 : 0);
+
+// Khớp cho phép sót: quy hoạch động trên lưới (chữ đích i, chữ nghe j, số chữ sót).
+function matchWithMiss(words, form) {
+  const n = form.ct.length, m = words.length, X = MAX_MISS(n);
+  if (!X || m < n - X) return null;
+  let best = null;
+  let cur = [{ x: 0, sum: 0, start: -1, end: -1, d: false }];
+  for (let i = 0; i < n; i++) {
+    const next = new Map();
+    const put = (s) => { const k = s.x + ':' + s.end, o = next.get(k); if (!o || s.sum > o.sum || (s.sum === o.sum && s.start > o.start)) next.set(k, s); };
+    for (const s of cur) {
+      if (s.x < X) put({ ...s, x: s.x + 1 });
+      for (let j = s.end + 1; j < m; j++) {
+        if (s.start >= 0 && j - s.start > n + MAX_GAP_WORDS(n)) break;
+        const a = wordScore(words[j], form.ct[i]), v = Math.max(a, wordScore(words[j], form.pa[i]));
+        if (v) put({ x: s.x, sum: s.sum + v, start: s.start < 0 ? j : s.start, end: j, last: i,
+          d: s.d || (form.ct[i] !== form.pa[i] && words[j] === form.pa[i]) || isSouthernForm(words[j], form.ct[i]) });
+      }
+    }
+    cur = [...next.values()];
+  }
+  for (const s of cur) {
+    const hit = n - s.x;
+    if (s.start < 0 || s.last < n - 2 || s.sum / hit < PASS_AVG) continue;
+    const c = { score: s.sum / hit, start: s.start, end: s.end, dialect: s.d, x: s.x };
+    if (!best || c.x < best.x || (c.x === best.x && c.score > best.score)) best = c;
+  }
+  return best;
+}
+
 // Quy hoạch động: tìm cách khớp n chữ đích vào words (đúng thứ tự, mỗi chữ nghe dùng 1 lần) có tổng điểm cao nhất
 // trong các cách có số chữ chen ≤ giới hạn. Trả { k: số chữ đích khớp được tính từ đầu, score, start, end, dialect } cho k = n.
 function bestSubsequence(words, form) {
@@ -76,7 +139,7 @@ function bestSubsequence(words, form) {
   if (!n || !m) return null;
   const sc = form.ct.map((ct, i) => words.map((h) => {
     const a = wordScore(h, ct), b = wordScore(h, form.pa[i]);
-    return { s: Math.max(a, b), dialect: ct !== form.pa[i] && h === form.pa[i] };
+    return { s: Math.max(a, b), dialect: (ct !== form.pa[i] && h === form.pa[i]) || isSouthernForm(h, ct) };
   }));
   let best = null;
   // thử mọi điểm bắt đầu (chữ đích đầu tiên khớp ở words[s]); n, m nhỏ nên đủ nhanh
@@ -101,7 +164,7 @@ function bestSubsequence(words, form) {
     }
     if (!ok) continue;
     const avg = cur.sum / n;
-    if (avg < PASS_AVG) continue;
+    if (avg < passAvg(n)) continue;
     const cand = { score: avg, start: s, end: cur.end, dialect: cur.dialect };
     if (!best || (cand.dialect && !best.dialect) || (cand.dialect === best.dialect && cand.score > best.score)) best = cand;
   }
@@ -112,7 +175,7 @@ function bestSubsequence(words, form) {
 export function matchPhrase(words, phrase) {
   let best = null;
   for (const form of preparePhrase(phrase)) {
-    const r = bestSubsequence(words, form);
+    const r = bestSubsequence(words, form) || matchWithMiss(words, form);
     if (!r) continue;
     const dialect = r.dialect || !!form.dialectIfMatched;
     const cand = { matched: true, dialect, start: r.start, length: r.end - r.start + 1 };
@@ -132,6 +195,7 @@ export function matchProgress(words, phrase) {
       let k = 1, pos = s, gaps = 0;
       for (let j = s + 1; j < words.length && k < n; j++) {
         if (Math.max(wordScore(words[j], form.ct[k]), wordScore(words[j], form.pa[k])) > 0) { k++; pos = j; }
+        else if (MAX_MISS(n) && k + 1 < n && Math.max(wordScore(words[j], form.ct[k + 1]), wordScore(words[j], form.pa[k + 1])) >= 0.95) { k += 2; pos = j; } // máy sót 1 chữ
         else if (++gaps > MAX_GAP_WORDS(n)) break;
       }
       if (k > bestK) bestK = k;
@@ -139,6 +203,65 @@ export function matchProgress(words, phrase) {
     }
   }
   return bestK;
+}
+
+// ---------------------------------------------------------------- ghi nhận từng chữ (2026-12-23, theo Khôi)
+// Đọc tới đâu ghi nhận tới đó: chữ nào đã đọc đúng thì khoá luôn cho tới hết câu; còn thiếu chữ nào chỉ cần đọc bù chữ đó.
+export class PhraseTracker {
+  constructor(phrase) {
+    let ct = normalizeWords(phrase.chinhTa), pa = normalizeWords(phrase.phienAm);
+    if (pa.length !== ct.length) ct = pa;
+    this.ct = ct; this.pa = pa; this.n = ct.length;
+    this.score = new Array(this.n).fill(0); this.dialect = false;
+  }
+  s(h, i) { return Math.max(wordScore(h, this.ct[i]), wordScore(h, this.pa[i])); }
+  // gióng các chữ nghe được (hs) với các vị trí đích (ts), đúng thứ tự, tổng điểm cao nhất; hoà thì lấy vị trí sớm hơn
+  align(words, hs, ts, min) {
+    const a = hs.length, b = ts.length, D = Array.from({ length: a + 1 }, () => new Float32Array(b + 1));
+    for (let i = a - 1; i >= 0; i--) for (let j = b - 1; j >= 0; j--) {
+      const v = this.s(words[hs[i]], ts[j]);
+      D[i][j] = Math.max(D[i + 1][j], D[i][j + 1], v >= min ? v + D[i + 1][j + 1] : 0);
+    }
+    const out = [];
+    for (let i = 0, j = 0; i < a && j < b;) {
+      const v = this.s(words[hs[i]], ts[j]);
+      if (v >= min && Math.abs(D[i][j] - (v + D[i + 1][j + 1])) < 1e-4) { out.push([hs[i], ts[j], v]); i++; j++; }
+      else if (Math.abs(D[i][j] - D[i + 1][j]) < 1e-4) i++; else j++;
+    }
+    return out;
+  }
+  // words: mọi chữ nghe được từ đầu câu tới giờ (máy có thể viết lại phần trước, chữ đã khoá vẫn giữ)
+  update(words) {
+    if (!words.length) return this;
+    let hs = words.map((_, i) => i), ts = this.ct.map((_, i) => i), min = 0.5;
+    for (let round = 0; round < 6 && hs.length && ts.length; round++) {
+      const hit = this.align(words, hs, ts, min); if (!hit.length) break;
+      const uh = new Set(), ut = new Set();
+      for (const [h, t, v] of hit) {
+        uh.add(h); ut.add(t); if (v > this.score[t]) this.score[t] = v;
+        if ((this.ct[t] !== this.pa[t] && words[h] === this.pa[t]) || isSouthernForm(words[h], this.ct[t])) this.dialect = true;
+      }
+      hs = hs.filter((x) => !uh.has(x)); ts = ts.filter((x) => !ut.has(x) && !this.score[x]);
+      min = 0.75;                                   // chữ đọc bù phải rõ hơn, kẻo tiếng ồn lấp bừa
+    }
+    return this;
+  }
+  get got() { return this.score.map((v) => v > 0); }
+  get count() { return this.score.reduce((k, v) => k + (v > 0 ? 1 : 0), 0); }
+  get matched() {
+    const k = this.count; if (!this.n || this.n - k > MAX_MISS(this.n)) return false;
+    if (this.n > 1 && !this.score[this.n - 1] && !this.score[this.n - 2]) return false;     // chưa đọc tới cuối câu
+    return this.score.reduce((a, b) => a + b, 0) / k >= passAvg(this.n);
+  }
+  // các cụm còn thiếu (gợi ý cho máy nghe)
+  missing() {
+    const out = [];
+    for (const form of [this.ct, this.pa]) {
+      let run = [];
+      for (let i = 0; i <= this.n; i++) { if (i < this.n && !this.score[i]) run.push(form[i]); else if (run.length) { const t = run.join(' '); if (!out.includes(t)) out.push(t); run = []; } }
+    }
+    return out;
+  }
 }
 
 // ---------------------------------------------------------------- con trỏ transcript

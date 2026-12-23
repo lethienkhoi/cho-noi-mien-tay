@@ -22,7 +22,7 @@ export class Fireworks {
     this.bursts = Array.from({ length: n }, (_, i) => ({
       at: reduce ? 0.1 : 0.08 + i * 0.5 + Math.random() * 0.15,
       x: this.w * (n === 1 ? 0.5 : 0.18 + 0.64 * ((i * 0.61 + Math.random() * 0.3) % 1)),
-      y: this.h * (0.14 + Math.random() * 0.26),
+      y: this.h * (0.07 + Math.random() * 0.1),        // nổ quanh số điểm, không đè câu chọc
       done: false,
     }));
     this.reduce = reduce;

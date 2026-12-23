@@ -1,6 +1,6 @@
 // Vẽ cảnh bằng Canvas 2D từ sprite đã nướng sẵn (xem assets.js).
 // Toạ độ thế giới: đơn vị u (khung thiết kế rộng 390u như keyframe), chiều cao = chiều cao màn / tỉ lệ.
-import { CONFIG } from '../config.js?v=e2f13414';
+import { CONFIG } from '../config.js?v=54e2da89';
 
 const DEG = Math.PI / 180;
 
@@ -8,7 +8,7 @@ const DEG = Math.PI / 180;
 function maxScale(name, man) {
   if (name.startsWith('hero_boat') || name.startsWith('veh_')) {
     const minW = Math.min(...man.vehicles.map((v) => (man.sprites[v.play || v.sprite] || { w: 234 }).w));
-    return (CONFIG.HERO_W / minW) * 1.05;
+    return (Math.max(...CONFIG.HERO_WS) / minW) * 1.0;
   }
   if (name.startsWith('stall_') || /_(normal|shock|yell)$/.test(name)) return (CONFIG.STALL_W / 281) * 1.05;
   if (name === 'hero_scream' || name === 'nonla') return 0.5;
@@ -52,11 +52,185 @@ export class Renderer {
 
   initScenery() {
     const R = Math.random;
-    this.streaks = Array.from({ length: CONFIG.WATER_STREAKS }, () => ({ x: R() * 420, t: R() ** 1.3, w: 0 }));
-    this.twinkles = Array.from({ length: 14 }, () => ({ x: R() * 390, t: R(), ph: R() * 6 }));
-    this.far = [0, 1, 2, 3].map((i) => ({ name: 'far_' + i, x: 390 * (0.1 + i * 0.27), flip: i % 2 === 0 }));
-    this.mid = [0, 1].map((i) => ({ name: 'mid_' + i, x: 390 * (0.14 + i * 0.5), flip: i === 1 }));
-    this.fg = [{ name: 'fg_hyacinth', x: 352, fb: 194 }, { name: 'fg_hyacinth', x: 352 + 330, fb: 150 }];
+    this.streaks = Array.from({ length: CONFIG.WATER_STREAKS }, () => ({ x: R() * 420, t: R() ** 1.3 }));
+    this.twinkles = Array.from({ length: 16 }, () => ({ x: R() * 390, t: R(), ph: R() * 6 }));
+    this.far = [0, 1, 2, 3].map((i) => ({ name: 'far_' + i, x: 390 * (0.05 + i * 0.29), flip: i % 2 === 0, dy: (i % 2) * 7 }));
+    this.mid = [0, 1].map((i) => ({ name: 'mid_' + i, x: 390 * (0.2 + i * 0.62), flip: i === 1 }));
+    this.fg = [{ name: 'fg_hyacinth', x: 330, fb: 214 }, { name: 'fg_hyacinth', x: 20, fb: 168 }];
+    this.clouds = Array.from({ length: 5 }, (_, i) => ({ x: i * 105 + R() * 40, y: 74 + (i * 37) % 78, s: 0.6 + (i % 3) * 0.28 }));
+    this.birds = [0, 1, 2].map((i) => ({ x: 420 + i * 26, y: 128 + (i % 2) * 13 + i * 4, ph: i * 1.3 }));
+    this.stars = Array.from({ length: 46 }, () => ({ x: R() * 390, y: R() * 185, r: 0.5 + R() * 1.1, ph: R() * 6 }));
+    this.bankX = { far: 0, near: 0 };
+    this.fx = []; this.floats = []; this.banner = null;
+    this.scene = 0; this.prevScene = 0; this.sceneT = 9; this.sky = new Map(); this.tinted = new Map();
+  }
+
+  // ---------------------------------------------------------------- cảnh theo giờ (nướng sẵn mỗi cảnh một lần)
+  skyCanvas(i) {
+    const key = i + ':' + this.cv.height;
+    if (this.sky.has(key)) return this.sky.get(key);
+    for (const k of this.sky.keys()) if (!k.endsWith(':' + this.cv.height)) this.sky.delete(k);
+    const S = CONFIG.SCENES[i], HZ = CONFIG.HORIZON, W = this.W, H = this.H, q = Math.min(1.5, this.unit * this.dpr);
+    const cv = document.createElement('canvas'); cv.width = Math.ceil(W * q); cv.height = Math.ceil(H * q);
+    const c = cv.getContext('2d'); c.scale(q, q);
+    const grad = (y0, y1, cols, at) => { const g = c.createLinearGradient(0, y0, 0, y1); cols.forEach((k, j) => g.addColorStop(at[j], k)); return g; };
+    c.fillStyle = grad(0, HZ, S.sky, [0, 0.42, 0.8, 1]); c.fillRect(0, 0, W, HZ + 1);
+    const [sx, sy, sr, sc, sg] = S.sun;
+    const halo = (r, a) => { const g = c.createRadialGradient(sx, sy, sr * 0.6, sx, sy, r); g.addColorStop(0, sg + a); g.addColorStop(1, sg + '00'); c.fillStyle = g; c.fillRect(0, 0, W, HZ); };
+    halo(185, '99'); halo(80, 'cc');
+    c.fillStyle = sc; c.beginPath(); c.arc(sx, sy, sr, 0, 7); c.fill();
+    if (S.night === 1) { c.fillStyle = 'rgba(190,196,190,.5)'; for (const [x, y, r] of [[-8, -6, 5], [7, 4, 7], [-4, 11, 3.5]]) { c.beginPath(); c.arc(sx + x, sy + y, r, 0, 7); c.fill(); } }
+    c.fillStyle = grad(HZ, H, S.water, [0, 0.14, 0.5, 1]); c.fillRect(0, HZ, W, H - HZ);
+    // vệt nắng/trăng trên nước: các dải ngang rộng dần
+    c.fillStyle = sc;
+    for (let k = 0; k < 15; k++) {
+      const y = HZ + 5 + k * k * 1.35 + k * 4, w = 13 + k * 5.5; c.globalAlpha = 0.72 - k * 0.043;
+      c.beginPath(); c.ellipse(sx + Math.sin(k * 2.1) * (3 + k), y, w * (k % 2 ? 0.8 : 1), 1.3 + k * 0.24, 0, 0, 7); c.fill();
+    }
+    // vòm sóng dẹt kiểu hoạt hình
+    for (let y = HZ + 26, k = 0; y < H; y += 17 + k * 2.6, k++) {
+      const p = (y - HZ) / (H - HZ), w = 26 + p * 62;
+      c.globalAlpha = 0.1; c.strokeStyle = '#ffffff'; c.lineWidth = 1.4 + p * 2.2; c.lineCap = 'round';
+      for (let x = -w + ((k * 53) % w); x < W + w; x += w * 1.75) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + w * 0.42, y - 5 - p * 6, x + w * 0.84, y); c.stroke(); }
+    }
+    this.sky.set(key, cv);
+    return cv;
+  }
+  // dải bờ nhuộm màu theo cảnh
+  tint(name, i, spec) {
+    const b = this.assets.get(name); if (!b) return null;
+    const key = name + ':' + i, hit = this.tinted.get(key);
+    if (hit && hit.src === b) return hit.canvas;
+    if (!spec[1]) { this.tinted.set(key, { src: b, canvas: b.canvas }); return b.canvas; }
+    const cv = document.createElement('canvas'); cv.width = b.canvas.width; cv.height = b.canvas.height;
+    const c = cv.getContext('2d'); c.drawImage(b.canvas, 0, 0);
+    c.globalCompositeOperation = 'source-atop'; c.globalAlpha = spec[1]; c.fillStyle = spec[0]; c.fillRect(0, 0, cv.width, cv.height);
+    this.tinted.set(key, { src: b, canvas: cv });
+    // chỉ giữ cảnh đang dùng + cảnh trước cho nhẹ bộ nhớ (iPhone)
+    for (const [k] of this.tinted) { const s = +k.split(':')[1]; if (s !== this.scene && s !== this.prevScene) this.tinted.delete(k); }
+    return cv;
+  }
+  drawBackdrop(i, t) {
+    const c = this.ctx, S = CONFIG.SCENES[i], HZ = CONFIG.HORIZON, W = this.W;
+    c.drawImage(this.skyCanvas(i), 0, 0, W, this.H);
+    const ga = c.globalAlpha;
+    if (S.night > 0.5) {
+      c.fillStyle = '#fff';
+      for (const s of this.stars) { c.globalAlpha = ga * (S.night - 0.4) * (0.75 + 0.6 * Math.sin(t * 1.7 + s.ph)); c.beginPath(); c.arc(s.x, s.y, s.r, 0, 7); c.fill(); }
+      c.globalAlpha = ga;
+    }
+    // mây cụm tròn
+    c.fillStyle = S.night > 0.5 ? '#9a94c8' : '#ffffff';
+    for (const k of this.clouds) {
+      c.globalAlpha = ga * (S.night > 0.5 ? 0.22 : 0.86);
+      const x = k.x, y = k.y, s = k.s;
+      c.beginPath(); c.ellipse(x, y, 34 * s, 7 * s, 0, 0, 7); c.arc(x - 14 * s, y - 5 * s, 10 * s, 0, 7); c.arc(x + 2 * s, y - 11 * s, 14 * s, 0, 7); c.arc(x + 17 * s, y - 4 * s, 9 * s, 0, 7); c.fill();
+    }
+    c.globalAlpha = ga;
+    for (const [name, off, spec] of [['bank_far', this.bankX.far, S.far], ['bank_near', this.bankX.near, S.tint]]) {
+      const m = this.assets.meta(name), cv = this.tint(name, i, spec); if (!cv) continue;
+      const y = HZ + (name === 'bank_far' ? -1 : 7) - m.oy;
+      for (let x = -(off % m.w); x < W; x += m.w) {
+        c.drawImage(cv, x, y, m.w + 0.5, m.h);
+        if (name === 'bank_near') {                       // bóng bờ lật trên mặt nước
+          c.save(); c.globalAlpha = ga * 0.2; c.translate(x, HZ + 7); c.scale(1, -0.36); c.drawImage(cv, 0, -m.oy, m.w + 0.5, m.h); c.restore();
+        }
+      }
+      if (name === 'bank_near' && S.night > 0.3) this.lamps(off, m, ga * S.night);
+    }
+  }
+  // đèn nhà sàn lúc tối
+  lamps(off, m, a) {
+    const c = this.ctx, HZ = CONFIG.HORIZON;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (const [lx, w] of [[184, 0], [345, 0], [539, 0], [686, 0], [860, 0]]) for (const base of [0, m.w]) {
+      const x = lx + base - (off % m.w); if (x < -60 || x > this.W + 60) continue;
+      const g = c.createRadialGradient(x, HZ - 34, 2, x, HZ - 34, 46); g.addColorStop(0, 'rgba(255,205,110,.85)'); g.addColorStop(1, 'rgba(255,160,60,0)');
+      c.globalAlpha = a * 0.8; c.fillStyle = g; c.fillRect(x - 46, HZ - 80, 92, 92);
+      c.globalAlpha = a * 0.35; c.fillStyle = '#ffc765'; for (let k = 0; k < 5; k++) c.fillRect(x - 9 + k + Math.sin(this.game.time * 2 + k) * 2, HZ + 12 + k * 7, 18 - k * 2, 2.4);
+    }
+    c.restore();
+  }
+
+  // ---------------------------------------------------------------- hiệu ứng: bọt nước, điểm bay, lên đời
+  splash(x, y, n = 16, k = 1) {
+    for (let i = 0; i < n; i++) { const a = Math.PI * (1.08 + 0.84 * Math.random()), v = (90 + Math.random() * 170) * k; this.fx.push({ kind: 'drop', x: x + (Math.random() - 0.5) * 46, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2 + Math.random() * 3.6, t: 0, life: 0.55 + Math.random() * 0.35 }); }
+    for (let i = 0; i < 2; i++) this.fx.push({ kind: 'ring', x, y: y + 6, r: 24 + i * 14, t: -i * 0.09, life: 0.7 });
+  }
+  onMatched(gained, dialect) {
+    const h = this.game.heroPos;
+    this.splash(h.x, h.y, 10, 0.8);
+    this.floats.push({ text: '+' + gained, x: h.x + 14, y: h.y - 178, t: 0, col: dialect ? '#ffd23f' : '#ffffff' });
+  }
+  onLand() { const h = this.game.heroPos; this.splash(h.x, h.y, 20, 1.05); this.squash = 0.32; }
+  onTier(tier, name) {
+    this.banner = { t: 0, name };
+    this.prevScene = this.scene; this.scene = Math.min(tier, CONFIG.SCENES.length - 1); this.sceneT = 0;
+    const cols = ['#ffd23f', '#e8402a', '#3fd0c9', '#ff7ac6', '#7be36b', '#fff7e3'];
+    for (let i = 0; i < 46; i++) this.fx.push({ kind: 'conf', x: this.W / 2 + (Math.random() - 0.5) * 120, y: 226, vx: (Math.random() - 0.5) * 420, vy: -130 - Math.random() * 260, r: 3 + Math.random() * 3.5, c: cols[i % 6], rot: Math.random() * 6, t: 0, life: 1.7 + Math.random() * 0.5 });
+  }
+  onCrash() { this.banner = null; this.floats = []; }
+  drawFx(dt) {
+    const c = this.ctx;
+    for (const p of this.fx) {
+      p.t += dt; if (p.t < 0) continue;
+      const k = p.t / p.life; if (k >= 1) continue;
+      if (p.kind === 'ring') {
+        c.globalAlpha = (1 - k) * 0.85; c.strokeStyle = '#fff'; c.lineWidth = 3.4 * (1 - k) + 0.6;
+        c.beginPath(); c.ellipse(p.x, p.y, p.r + k * 46, (p.r + k * 46) * 0.2, 0, 0, 7); c.stroke();
+      } else if (p.kind === 'drop') {
+        p.vy += 620 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        c.globalAlpha = 1; c.fillStyle = '#fff'; c.strokeStyle = OUT; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(p.x, p.y, p.r * (1 - k * 0.7), 0, 7); c.fill(); c.stroke();
+      } else {
+        p.vx *= 1 - 1.3 * dt; p.vy = p.vy * (1 - 1.1 * dt) + 330 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += 7 * dt;
+        c.save(); c.globalAlpha = Math.min(1, (1 - k) * 3); c.translate(p.x, p.y); c.rotate(p.rot); c.scale(1, Math.cos(p.rot * 1.7)); c.fillStyle = p.c; c.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2); c.restore();
+      }
+    }
+    c.globalAlpha = 1;
+    if (this.fx.length) this.fx = this.fx.filter((p) => p.t < p.life);
+    for (const f of this.floats) {
+      f.t += dt; const k = f.t / 1.05; if (k >= 1) continue;
+      c.save(); c.translate(f.x, f.y - 46 * (1 - (1 - k) ** 2)); const s = f.t < 0.2 ? easeOutBack(f.t / 0.2) : 1; c.scale(s, s);
+      c.globalAlpha = Math.min(1, (1 - k) * 3); c.font = "800 34px 'Baloo 2', sans-serif"; c.textAlign = 'center'; c.lineJoin = 'round';
+      c.lineWidth = 7; c.strokeStyle = OUT; c.strokeText(f.text, 0, 0); c.fillStyle = f.col; c.fillText(f.text, 0, 0); c.restore();
+    }
+    if (this.floats.length) this.floats = this.floats.filter((f) => f.t < 1.05);
+  }
+  drawRays() {
+    const b = this.banner; if (!b) return;
+    const c = this.ctx, a = b.t > 1.75 ? Math.max(0, 1 - (b.t - 1.75) / 0.35) : 1, s = b.t < 0.28 ? easeOutBack(b.t / 0.28) : 1, cx = this.W / 2, cy = 226;
+    c.save(); c.globalAlpha = a * 0.5; c.translate(cx, cy); c.rotate(b.t * 0.5); c.fillStyle = '#ffe58a';
+    for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(-17, -150 * s); c.lineTo(17, -150 * s); c.fill(); }
+    c.restore();
+  }
+  drawBanner(dt) {
+    const b = this.banner; if (!b) return;
+    b.t += dt; if (b.t > 2.1) { this.banner = null; return; }
+    const c = this.ctx, a = b.t > 1.75 ? 1 - (b.t - 1.75) / 0.35 : 1, s = b.t < 0.28 ? easeOutBack(b.t / 0.28) : 1;
+    const cx = this.W / 2, cy = 226;
+    c.save(); c.globalAlpha = a; c.translate(cx, cy); c.scale(s, s); c.rotate(-0.035); c.textAlign = 'center'; c.lineJoin = 'round';
+    c.font = "800 30px 'Baloo 2', sans-serif"; const w = Math.max(190, Math.min(330, c.measureText(b.name).width + 56));
+    c.fillStyle = '#a3271a'; c.strokeStyle = OUT; c.lineWidth = 3.4;              // hai đuôi băng rôn
+    for (const d of [-1, 1]) { c.beginPath(); c.moveTo(d * (w / 2 - 14), -12); c.lineTo(d * (w / 2 + 20), -12); c.lineTo(d * (w / 2 + 9), 9); c.lineTo(d * (w / 2 + 20), 30); c.lineTo(d * (w / 2 - 14), 30); c.closePath(); c.fill(); c.stroke(); }
+    c.fillStyle = '#e8402a'; c.beginPath(); c.roundRect(-w / 2, -25, w, 48, 9); c.fill(); c.stroke();
+    c.lineWidth = 6; c.strokeText(b.name, 0, 9); c.fillStyle = '#fff'; c.fillText(b.name, 0, 9);
+    c.font = "800 21px 'Baloo 2', sans-serif"; c.strokeText('LÊN ĐỜI!', 0, -34); c.fillStyle = '#ffd23f'; c.fillText('LÊN ĐỜI!', 0, -34);
+    c.restore();
+  }
+  // bóng phản chiếu + bọt sóng quanh thân ghe
+  wake(x, y, w, t, dir) {
+    const c = this.ctx;
+    c.save(); c.fillStyle = 'rgba(8,48,62,.26)'; c.beginPath(); c.ellipse(x, y + 5, w * 0.5, 6.5, 0, 0, 7); c.fill();
+    c.strokeStyle = '#ffffff'; c.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const k = (t * 0.9 + i / 4) % 1, xx = x + dir * (w * 0.42 - k * w * 1.05), ln = 7 + k * 15;
+      c.globalAlpha = 0.85 * Math.sin(Math.PI * k); c.lineWidth = 2.8 - k * 1.3;
+      c.beginPath(); c.moveTo(xx - ln, y + 7 + i % 2 * 5); c.quadraticCurveTo(xx, y + 3 + i % 2 * 5, xx + ln, y + 7 + i % 2 * 5); c.stroke();
+    }
+    c.globalAlpha = 0.95; c.fillStyle = '#fff'; const nx = x + dir * w * 0.45;
+    for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(nx + dir * i * 4.5, y + 4 - Math.abs(Math.sin(t * 6 + i)) * 2.4, 3.6 - i * 0.8, 0, 7); c.fill(); }
+    c.restore();
   }
 
   // ---------------------------------------------------------------- vẽ sprite
@@ -89,33 +263,44 @@ export class Renderer {
       c.translate(Math.sin(t * 90) * a, Math.cos(t * 77) * a * 0.6);
     }
 
-    // nền: trời, bờ, nước (ảnh 390x844; màn dài hơn thì nối màu nước)
-    const bgm = this.assets.meta('background');
-    c.fillStyle = (this.assets.manifest.background && this.assets.manifest.background.waterBottom) || '#17777a';
-    c.fillRect(-20, -20, W + 40, H + 40);
-    if (!this.spr('background', 0, 0, 1)) { c.fillStyle = '#8fd3e8'; c.fillRect(0, 0, W, HZ); }
-    else if (bgm && H > bgm.h) { /* phần nước dưới đã tô ở trên */ }
+    // nền theo giờ: trời, bờ sông trôi, nước; lên đời thì hoà sang cảnh kế
+    const drift = live ? dt * g.driftFactor : 0;
+    if (g.state === 'title' && this.scene) { this.prevScene = this.scene = 0; this.sceneT = 9; this.banner = null; }
+    if (g.state === 'playing' && !g.passed && this.scene) { this.scene = 0; this.sceneT = 9; }
+    this.bankX.far += CONFIG.DRIFT_BANK_FAR * drift; this.bankX.near += CONFIG.DRIFT_BANK_NEAR * drift;
+    for (const k of this.clouds) { k.x -= CONFIG.DRIFT_CLOUD * k.s * drift; if (k.x < -45) k.x += W + 110; }
+    c.fillStyle = CONFIG.SCENES[this.scene].water[3]; c.fillRect(-20, -20, W + 40, H + 40);
+    this.sceneT += dt;
+    if (this.sceneT < CONFIG.SCENE_FADE) {
+      this.drawBackdrop(this.prevScene, t);
+      c.globalAlpha = this.sceneT / CONFIG.SCENE_FADE; this.drawBackdrop(this.scene, t); c.globalAlpha = 1;
+    } else this.drawBackdrop(this.scene, t);
+    // cò bay
+    if (CONFIG.SCENES[this.scene].night < 0.5) for (const b of this.birds) {
+      b.x -= 17 * (live ? dt : 0); if (b.x < -40) b.x += W + 330;
+      this.spr(Math.sin(t * 5 + b.ph) > 0 ? 'egret_up' : 'egret_dn', b.x, b.y + Math.sin(t * 5 + b.ph) * 2, 0.62, { flip: true });
+    }
 
     // nước trôi
-    const drift = live ? dt * g.driftFactor : 0;
     c.lineCap = 'round';
     for (const s of this.streaks) {
       const y = HZ + 10 + s.t * (H - HZ - 20), rw = 8 + s.t * 40;
       s.x -= (14 + s.t * 120) * drift;
       if (s.x < -rw) { s.x = W + rw + Math.random() * 60; s.t = Math.random() ** 1.3; }
-      c.globalAlpha = 0.22 + s.t * 0.22; c.strokeStyle = '#e8fff8'; c.lineWidth = 1 + s.t * 1.6;
+      c.globalAlpha = 0.22 + s.t * 0.22; c.strokeStyle = '#ffffff'; c.lineWidth = 1.2 + s.t * 2;
       c.beginPath(); c.moveTo(s.x - rw, y); c.quadraticCurveTo(s.x, y - 2 - s.t * 3, s.x + rw, y); c.stroke();
     }
     c.globalAlpha = 1;
 
+    this.drawRays();
     // ghe xa, ghe trung (đã mờ sẵn)
     for (const b of this.far) {
       b.x -= CONFIG.DRIFT_FAR * drift; if (b.x < -40) b.x += W + 80;
-      this.spr(b.name, b.x, HZ + 18 + Math.sin(t * 1.3 + b.x) * 0.6, 1, { flip: b.flip });
+      this.spr(b.name, b.x, HZ + 22 + b.dy + Math.sin(t * 1.3 + b.x) * 0.6, 1, { flip: b.flip });
     }
     for (const b of this.mid) {
       b.x -= CONFIG.DRIFT_MID * drift; if (b.x < -60) b.x += W + 120;
-      this.spr(b.name, b.x, HZ + 50 + Math.sin(t * 1.5 + b.x) * 0.9, 0.8, { flip: b.flip }); // nhỏ hơn ghe trên làn cho rõ xa gần
+      this.spr(b.name, b.x, HZ + 62 + Math.sin(t * 1.5 + b.x) * 0.9, 0.95, { flip: b.flip }); // nhỏ hơn ghe trên làn cho rõ xa gần
     }
 
     // lấp lánh
@@ -137,16 +322,19 @@ export class Renderer {
     this.drawHero(t);
     if (g.state === 'crash' || (g.state === 'over' && g.crash)) this.drawCrashFx();
 
-    // tiền cảnh mờ
+    this.drawFx(live ? dt : 0);
+
+    // tiền cảnh
     for (const f of this.fg) {
       f.x -= CONFIG.DRIFT_FG * drift; if (f.x < -120) f.x += 660;
-      this.spr(f.name, f.x, H - f.fb + Math.sin(t * 1.7 + f.x * 0.01) * 2, 1);
+      this.spr(f.name, f.x, H - (g.state === 'title' ? 74 : f.fb) + Math.sin(t * 1.7 + f.x * 0.01) * 2, 1);
     }
-    this.spr('fg_branch', 312, -10 + Math.sin(t * 0.9) * 2, 1, { rot: Math.sin(t * 0.8) * 2 });
+    this.spr('fg_branch', 336, 40 + Math.sin(t * 0.9) * 2, 0.82, { rot: Math.sin(t * 0.8) * 2 });
 
     // trên cùng: chữ RẦM! và bong bóng chửi (không bị tiền cảnh che)
     if (g.crash && (g.state === 'crash' || g.state === 'over')) this.drawBoom(g.crash);
     for (const b of g.taunts) this.drawTaunt(b);
+    this.drawBanner(live ? dt : 0);
   }
 
   drawStall(st, t) {
@@ -158,6 +346,7 @@ export class Renderer {
     let rot = Math.sin(t * 1.6 + st.phase) * 1.2;
     if (this.game.state === 'crash' || this.game.state === 'over') rot = 12;
     const ox = st.x, oy = st.y - water[1] * st.s + bob;
+    this.wake(ox, st.y, CONFIG.STALL_W, t + st.phase, -1);
     c.save();
     c.translate(ox, oy); c.rotate(rot * DEG); c.scale(-st.s, st.s); // lật: mũi ghe quay về bên trái
     const draw = (name, x, y) => { const b = a.get(name); if (b) c.drawImage(b.canvas, x - b.m.ox, y - b.m.oy, b.m.w, b.m.h); };
@@ -176,18 +365,23 @@ export class Renderer {
   }
 
   drawHero(t) {
-    const g = this.game, h = g.heroPos;
+    const g = this.game, h = g.heroPos, c0 = this.ctx;
     const name = this.heroSprite();
     const m = this.assets.meta(name);
     const water = (m && m.anchors && m.anchors.water) || [0, 12];
+    if (g.state === 'title') { h.x = this.W * 0.5; h.y = this.H * 0.8; h.s *= 1.75; }   // màn bắt đầu: ghe mình to, nằm dưới thẻ chữ
     let x = h.x, y = h.y, rot = Math.sin(t * 2.0) * 1.5 - 1, bob = Math.sin(t * 2.6) * 1.6;
     if (g.state === 'jumping' && g.jump) {
       const p = g.jumpPose();
       if (!g.jump.landed) { x += p.dx; y += p.dy; rot = p.rot; bob = 0; }
     }
+    const air = g.state === 'jumping' && g.jump && !g.jump.landed;
+    if (!air) this.wake(x, h.y, CONFIG.HERO_WS[g.tier] * (g.state === 'title' ? 1.75 : 1), t, 1);
     const crashed = g.crash && (g.state === 'crash' || g.state === 'over');
     if (crashed) { rot = -14; x -= 6; }
-    this.spr(name, x, y - water[1] * h.s + bob, h.s, { rot });
+    // nhún khi đáp nước
+    let sq = 0; if (this.squash > 0) { this.squash -= 1 / 60; sq = Math.sin((1 - this.squash / 0.32) * Math.PI) * 0.13; }
+    c0.save(); c0.translate(x, y - water[1] * h.s + bob); c0.scale(1 + sq, 1 - sq); this.spr(name, 0, sq * 40, h.s, { rot }); c0.restore();
     if (crashed && g.state === 'crash') { // bảng kết quả hiện thì thôi vẽ người/đồ đang rơi
       const cr = g.crash;
       this.spr('hero_scream', cr.hx, cr.hy, h.s * 1.05, { rot: cr.rot });

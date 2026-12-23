@@ -201,8 +201,8 @@ def main():
             metrics['history'] = t.get('hist', [])[:12]
 
             print('\n== câu khác (micro vẫn đọc câu cũ) → không được qua, đụng')
-            other = force_phrase(pg, 21)
-            pg.wait_for_function('game.state === "playing" && game.round.phrase.id === 21', timeout=15000)
+            other = force_phrase(pg, 171)
+            pg.wait_for_function('game.state === "playing" && game.round.phrase.id === 171', timeout=15000)
             # tab ẩn giữa câu → tạm dừng, trả micro; Chơi tiếp → xin micro lại, vẫn nghe câu đang dở
             ev(pg, '''Object.defineProperty(document, "hidden", {configurable: true, get: () => true}); document.dispatchEvent(new Event("visibilitychange"))''')
             pg.wait_for_timeout(300)

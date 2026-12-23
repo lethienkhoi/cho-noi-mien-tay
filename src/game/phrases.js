@@ -1,5 +1,5 @@
 // Chọn câu theo level + tách phần âm đổi (tô đỏ) giữa phiên âm và chính tả.
-import { CONFIG } from '../config.js?v=e2f13414';
+import { CONFIG } from '../config.js?v=54e2da89';
 
 export function levelForPasses(passed) {
   let lv = 1;
@@ -20,23 +20,47 @@ export function roundTime(phrase, passed) {
   return Math.max(floor, base * f);
 }
 
+// Chọn câu không lặp (2026-12-23): mỗi mức là một "bộ bài" xáo sẵn, nhớ trên máy (localStorage) nên chơi lại, mở lại trang
+// vẫn chỉ ra câu CHƯA gặp; rút hết bộ mới xáo lại. Ngoài ra tránh câu cùng ghe hoặc na ná mấy câu vừa đọc.
+const wordsOf = (p) => new Set(p.chinhTa.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean));
 export class PhrasePicker {
-  constructor(list, rnd = Math.random) { this.list = list; this.recent = []; this.rnd = rnd; }
-  reset() { this.recent = []; }
+  constructor(list, rnd = Math.random, key = CONFIG.SEEN_KEY) {
+    this.list = list; this.rnd = rnd; this.key = key; this.recent = [];
+    this.ids = new Set(list.map((p) => p.id));
+    this.seen = new Set(this.load());
+  }
+  load() {
+    try { const a = JSON.parse(window.localStorage.getItem(this.key) || '[]'); return Array.isArray(a) ? a.filter((i) => this.ids.has(i)) : []; }
+    catch (e) { return []; }
+  }
+  save() { try { window.localStorage.setItem(this.key, JSON.stringify([...this.seen])); } catch (e) { /* không ghi được: nhớ trong RAM */ } }
+  reset() { /* giữ nguyên bộ bài giữa các ván */ }
+  pool(level) {
+    const all = this.list.filter((p) => p.level === level);
+    let fresh = all.filter((p) => !this.seen.has(p.id));
+    if (!fresh.length && all.length) {                       // hết bộ: xáo lại, chừa các câu vừa đọc
+      const last = new Set(this.recent.map((p) => p.id));
+      for (const p of all) if (!last.has(p.id)) this.seen.delete(p.id);
+      fresh = all.filter((p) => !this.seen.has(p.id));
+      if (!fresh.length) fresh = all;
+    }
+    return fresh;
+  }
   pick(passed) {
     const lv = levelForPasses(passed);
     let want = lv;
-    if (lv > 1 && this.rnd() < CONFIG.LOWER_LEVEL_CHANCE) want = 1 + Math.floor(this.rnd() * (lv - 1));
-    // level chưa có câu (vd level 5) -> lấy level cao nhất có sẵn nhưng không quá level đang muốn
-    const have = this.list.filter((p) => p.level <= want).map((p) => p.level);
-    if (have.length) want = Math.max(...have);
-    let pool = this.list.filter((p) => p.level === want && !this.recent.includes(p.id));
-    // hết câu mới ở mức này -> lùi dần xuống mức sát dưới (không rơi thẳng về câu dễ)
-    for (let l = want - 1; !pool.length && l >= 1; l--) pool = this.list.filter((p) => p.level === l && !this.recent.includes(p.id));
-    if (!pool.length) pool = this.list.slice();
-    const p = pool[Math.floor(this.rnd() * pool.length)];
-    this.recent.push(p.id);
-    if (this.recent.length > CONFIG.AVOID_RECENT) this.recent.shift();
+    if (lv > 1 && this.rnd() < CONFIG.LOWER_LEVEL_CHANCE) want = lv - 1;   // thỉnh thoảng câu nhẹ hơn một mức cho đỡ ngộp
+    let pool = [];
+    for (let l = want; !pool.length && l >= 1; l--) pool = this.pool(l);
+    if (!pool.length) pool = this.list;
+    // tránh trùng ghe với câu vừa rồi và trùng từ 2 chữ trở lên với mấy câu gần đây
+    const near = this.recent.slice(-CONFIG.AVOID_RECENT), nearWords = near.map(wordsOf), last = near[near.length - 1];
+    const alike = (p) => { const w = wordsOf(p); return nearWords.some((n) => { let k = 0; for (const x of w) if (n.has(x)) k++; return k >= 2; }); };
+    const best = pool.filter((p) => (!last || p.stall !== last.stall) && !alike(p));
+    const from = best.length ? best : pool;
+    const p = from[Math.floor(this.rnd() * from.length)];
+    this.recent.push(p); if (this.recent.length > 12) this.recent.shift();
+    this.seen.add(p.id); this.save();
     return p;
   }
 }

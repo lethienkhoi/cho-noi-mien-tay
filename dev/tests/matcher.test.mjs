@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  normalizeWords, wordDistance, matchPhrase, matchProgress, TranscriptCursor,
+  normalizeWords, wordDistance, matchPhrase, matchProgress, PhraseTracker, TranscriptCursor,
 } from '../../src/speech/matcher.js';
 
-const DATA = JSON.parse(readFileSync(fileURLToPath(new URL('../../data/phrases.json', import.meta.url)), 'utf8'));
+const DATA = JSON.parse(readFileSync(fileURLToPath(new URL('./fixture_phrases.json', import.meta.url)), 'utf8'));
+const LIVE = JSON.parse(readFileSync(fileURLToPath(new URL('../../data/phrases.json', import.meta.url)), 'utf8'));
 const P = Object.fromEntries(DATA.phrases.map((p) => [p.id, p]));
 const m = (text, id) => matchPhrase(normalizeWords(text), P[id]);
 
@@ -67,21 +68,16 @@ test('8b. chen quá nhiều chữ lạ → không qua', () => {
   assert.equal(m('bún a b c d e f g h i riêu', 2).matched, false);
 });
 
-test('9. sai 1 ký tự: câu ngắn không qua, câu dài lệch một chữ thì qua', () => {
-  assert.equal(m('rau muốm', 3).matched, false);        // trung bình 0.75 < 0.8
-  assert.equal(m('cơm tấm sường bì', 7).matched, true);  // 1 chữ lệch trong 4 chữ
-});
-
-test('10. sai dấu thanh do máy nghe nhầm → vẫn qua; nhiều chữ sai dấu cùng lúc → không qua', () => {
-  assert.equal(m('sầu riếng', 4).matched, true);
-  assert.equal(m('cá rồ', 1).matched, true);
+test('9–11. câu ngắn: lệch một chữ gần đúng thì qua, sai hẳn thì không', () => {
+  for (const [t, id] of [['rau muốm', 3], ['sầu riếng', 4], ['cá rồ', 1], ['lau muống', 3]]) assert.equal(m(t, id).matched, true, t);
+  assert.equal(m('cơm tấm sường bì', 7).matched, true);
   assert.equal(m('bánh tét lá cẫm', 6).matched, true);
-  assert.equal(m('ca ro', 1).matched, false);            // cả hai chữ đều sai dấu: trung bình 0.75
+  for (const [t, id] of [['cá lóc', 1], ['sầu đời', 4], ['rau răm', 3], ['bún mắm', 2]]) assert.equal(m(t, id).matched, false, t);
 });
 
-test('11. sai phụ âm đầu → không qua', () => {
-  assert.equal(m('sầu diêng', 4).matched, false);
-  assert.equal(m('lau muống', 3).matched, false);
+test('9b. câu dài máy nghe sót 1–2 chữ vẫn qua, bỏ nửa câu thì không', () => {
+  assert.equal(m('Con cá rô bỏ trong rổ rổ rách cá ra rạch', 16).matched, true);
+  assert.equal(m('Con cá rô bỏ trong rổ', 16).matched, false);
 });
 
 test('12. đảo thứ tự hai chữ → không qua', () => {
@@ -146,10 +142,43 @@ test('18. con trỏ: phiên khởi động lại giữ chữ của câu hiện t
   assert.deepEqual(c.words(), []);
 });
 
-test('19. mọi câu trong data khớp được cả 2 dạng; dạng phiên âm có giọng miền Tây', () => {
-  for (const p of DATA.phrases) {
+test('19. mọi câu trong data khớp được cả 2 dạng', () => {
+  assert.ok(LIVE.phrases.length >= 1062);
+  for (const p of LIVE.phrases) {
     const a = matchPhrase(normalizeWords(p.chinhTa), p), b = matchPhrase(normalizeWords(p.phienAm), p);
     assert.equal(a.matched, true, p.chinhTa); assert.equal(a.dialect, false, p.chinhTa);
-    assert.equal(b.matched, true, p.phienAm); assert.equal(b.dialect, true, p.phienAm);
+    assert.equal(b.matched, true, p.phienAm); assert.equal(b.dialect, p.chinhTa !== p.phienAm, p.phienAm);
   }
+});
+
+test('20. đọc giọng miền Tây ở câu ghi đúng chính tả vẫn qua và được thưởng', () => {
+  const p = { chinhTa: 'Rau muống xào tỏi ăn hết', phienAm: 'Rau muống xào tỏi ăn hết' };
+  const r = matchPhrase(normalizeWords('gau muống xào tỏi ăng hếc'), p);
+  assert.equal(r.matched, true); assert.equal(r.dialect, true);
+  assert.equal(matchPhrase(normalizeWords('lấy muống xào tỏi ăn hết'), p).matched, false);
+});
+
+test('21. bộ chọn câu: 60 ván liền không lặp câu nào khi bộ bài còn', async () => {
+  const mem = {}; globalThis.window = { localStorage: { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } } };
+  const { PhrasePicker } = await import('../../src/game/phrases.js');
+  const seen = new Set();
+  for (let g = 0; g < 60; g++) {                    // mỗi ván tạo bộ chọn mới = mở lại trang
+    const pk = new PhrasePicker(LIVE.phrases);
+    for (let i = 0; i < 7; i++) { const p = pk.pick(i); assert.ok(!seen.has(p.id), 'lặp: ' + p.chinhTa); seen.add(p.id); }
+  }
+  assert.equal(seen.size, 420);
+});
+
+test('22. đọc tới đâu ghi nhận tới đó, chỉ đọc bù chữ còn thiếu', () => {
+  const p = { chinhTa: 'Cá lóc nướng trui', phienAm: 'Cá lóc nướng trui' }, w = normalizeWords;
+  let t = new PhraseTracker(p);
+  t.update(w('cá lóc')); assert.deepEqual(t.got, [true, true, false, false]); assert.equal(t.matched, false);
+  t.update(w('trui')); assert.deepEqual(t.got, [true, true, false, true]);      // máy viết lại, chữ cũ vẫn khoá
+  assert.deepEqual(t.missing(), ['nướng']);
+  t.update(w('nướng')); assert.equal(t.matched, true);
+  t = new PhraseTracker(p); assert.equal(t.update(w('cá lóc trui nướng')).matched, true);   // bù chữ giữa ngay sau đó
+  t = new PhraseTracker(p); assert.equal(t.update(w('cá cá cá cá')).matched, false);
+  t = new PhraseTracker(LIVE.phrases.find((x) => x.chinhTa.startsWith('Chú Sáu ơi cho con ba tô')));
+  t.update(w('chú sáu ơi cho con ba tô')); assert.equal(t.count, 7);
+  for (const q of LIVE.phrases) assert.equal(new PhraseTracker(q).update(w(q.phienAm)).matched, true, q.phienAm);
 });

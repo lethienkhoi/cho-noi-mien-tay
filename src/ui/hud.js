@@ -1,6 +1,6 @@
 // HUD trên cùng: Điểm, Kỷ lục, nhãn phương tiện (giống pv1).
-import { CONFIG } from '../config.js?v=e2f13414';
-import { fmtScore } from './format.js?v=e2f13414';
+import { CONFIG } from '../config.js?v=54e2da89';
+import { fmtScore } from './format.js?v=54e2da89';
 
 export class Hud {
   constructor(root, vehicles) {

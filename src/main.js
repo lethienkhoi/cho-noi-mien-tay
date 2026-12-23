@@ -1,17 +1,17 @@
 // Khởi động game: nạp dữ liệu + sprite, nối Game <-> Renderer <-> UI, vòng lặp requestAnimationFrame.
 // Mọi đường dẫn đều tương đối để chạy được trong thư mục con của GitHub Pages.
-import { CONFIG } from './config.js?v=e2f13414';
-import { Assets } from './game/assets.js?v=e2f13414';
-import { Game } from './game/game.js?v=e2f13414';
-import { Renderer } from './game/renderer.js?v=e2f13414';
-import { Hud } from './ui/hud.js?v=e2f13414';
-import { Panel } from './ui/panel.js?v=e2f13414';
-import { Screens } from './ui/screens.js?v=e2f13414';
-import { SpeechInput, speechSupport } from './speech/recognizer.js?v=e2f13414';
-import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=e2f13414';
-import { VoiceControl } from './speech/voice.js?v=e2f13414';
-import { sfx } from './game/sfx.js?v=e2f13414';
-import { SoundButton } from './ui/sound-button.js?v=e2f13414';
+import { CONFIG } from './config.js?v=54e2da89';
+import { Assets } from './game/assets.js?v=54e2da89';
+import { Game } from './game/game.js?v=54e2da89';
+import { Renderer } from './game/renderer.js?v=54e2da89';
+import { Hud } from './ui/hud.js?v=54e2da89';
+import { Panel } from './ui/panel.js?v=54e2da89';
+import { Screens } from './ui/screens.js?v=54e2da89';
+import { SpeechInput, speechSupport } from './speech/recognizer.js?v=54e2da89';
+import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=54e2da89';
+import { VoiceControl } from './speech/voice.js?v=54e2da89';
+import { sfx } from './game/sfx.js?v=54e2da89';
+import { SoundButton } from './ui/sound-button.js?v=54e2da89';
 
 const app = document.getElementById('app');
 const canvas = document.getElementById('scene');
@@ -36,7 +36,7 @@ setUnit();
 function spriteList(man, phrases) {
   const S = man.sprites, out = new Set();
   const add = (n) => { if (n && S[n]) out.add(n); };
-  ['background', 'hero_scream', 'nonla', 'fg_hyacinth', 'fg_branch', 'bowl', 'fish', 'durian'].forEach(add);
+  ['bank_far', 'bank_near', 'egret_up', 'egret_dn', 'hero_scream', 'nonla', 'fg_hyacinth', 'fg_branch', 'bowl', 'fish', 'durian'].forEach(add);
   Object.keys(S).filter((n) => /^(far|mid)_\d+$/.test(n)).forEach(add);
   for (const v of man.vehicles) [v.sprite, v.cocky, v.empty, v.play, v.playCocky, v.jump].forEach(add);
   for (const k of man.vendors) for (const f of man.vendorFaces) add(`${k}_${f}`);
@@ -184,12 +184,12 @@ async function boot() {
   });
   game.addEventListener('matched', (e) => {
     speech.setContext(null); panel.passed(e.detail.phrase, e.detail); measureUI();
-    sfx.whoosh(); sfx.ting(!!e.detail.dialect);
+    sfx.whoosh(); sfx.ting(!!e.detail.dialect); renderer.onMatched(e.detail.gained, e.detail.dialect);
   });
-  game.addEventListener('landed', () => sfx.splash());
-  game.addEventListener('tier', () => sfx.fanfare());
+  game.addEventListener('landed', () => { sfx.splash(); renderer.onLand(); });
+  game.addEventListener('tier', (e) => { sfx.fanfare(); renderer.onTier(e.detail.tier, man.vehicles[e.detail.tier].name); });
   game.addEventListener('crash', (e) => {
-    speech.setContext(null); panel.crash(e.detail.phrase); measureUI();
+    renderer.onCrash(); speech.setContext(null); panel.crash(e.detail.phrase); measureUI();
     shot.ok = false; shot.taken = false;
     sfx.crash();
   });

@@ -89,3 +89,11 @@ Link chơi: https://lethienkhoi.github.io/cho-noi-mien-tay/ · Code: github.com/
 - 2026-11-17 (Khôi: máy nghe sai nhiều, thua liên tục): chấm theo điểm từng chữ — trùng 1; chỉ sai dấu thanh 0,75; sai 1 ký tự cùng phụ âm đầu 0,5; sai chữ 0. Qua khi không chữ nào 0 và trung bình ≥ 0,8. Lộn thứ tự, thiếu chữ, sai chữ vẫn không qua. Thưởng "Chuẩn miền Tây" chỉ khi trùng chính xác chữ phiên âm. Thêm khớp dự phòng trên cả phiên nhận giọng (iPhone viết lại kết quả tạm thời). Khi đụng, giữ dòng "Đang nghe" để thấy máy nghe được gì.
 - 2026-11-18 (Khôi): chấm theo DÃY CON đúng thứ tự — đọc trật một chữ rồi đọc lại/đọc tiếp vẫn qua, cho chen tối đa 2n+4 chữ lạ; lộn thứ tự, thiếu chữ vẫn không qua. So khớp coi gh≡g, ngh≡ng. Phiên âm âm g trước i/e/ê viết gh (Búng ghiêu, Sầu ghiêng, ghẻ ghề) để không đọc thành giọng Bắc. Thêm câu cảm thán miền Tây (Chèn đét ơi, Mèn đét ơi, Hết sẩy…) — 62 câu (mức 1: 17, mức 2: 17, mức 3: 14, mức 4: 11, mức 5: 3).
 - 2026-11-18 (Khôi): BỎ giọng đọc câu chửi của người bán (giọng máy, cả Bắc lẫn Nam, nghe không ra). Chỉ giữ bong bóng chữ, tiếng động và nhạc nền tổng hợp.
+
+## 2026-12-23 — kho câu mới, cảnh mới, nghe nhanh hơn (theo Khôi)
+- Câu đọc: 1.162 câu, sửa ở `dev/data/cau/*.txt` rồi chạy `dev/tools/build_phrases.py` (tự rà chính tả, trùng câu). Mức khó = số chữ: ≤3, 4–6, 7–9, 10–13, ≥14.
+- Bỏ kiểu đổi âm hàng loạt trông như ngọng (ăng, mộc, téc, wá, ghẻ ghề…). Chỉ còn: vô→dô, về→dìa, vui→dui, vậy→dậy, không→hông, rô→gô, rổ→gổ, "trời ơi/quá trời"→"chời". Ca dao, tục ngữ giữ nguyên. Bộ chấm tự hiểu giọng miền Tây (`southern()`), đọc giọng miền Tây ở câu nào cũng được thưởng.
+- Không lặp: mỗi mức là một bộ bài, nhớ câu đã gặp giữa các ván (`SEEN_KEY`), hết bộ mới xáo lại.
+- Ghi nhận từng chữ (`PhraseTracker`): chữ đọc đúng thì khoá xanh, chữ sót gạch chân đỏ, đọc bù chữ đó là qua. Câu ≥7 chữ được máy nghe sót 1, ≥10 sót 2, ≥14 sót 3. Ghe hàng chờ thêm tối đa 2,4 s khi đang đọc.
+- Bộ nghe: chốt từng đoạn khi nghỉ 280 ms hoặc quá 3,6 s; đo bằng `dev/tools/asr_latency.cjs`.
+- Hình: cảnh nền mới (`dev/tools/scenery.py`), 6 cảnh giờ trong ngày theo cấp phương tiện (`SCENES`), băng rôn lên đời, bọt nước, bóng nước.
