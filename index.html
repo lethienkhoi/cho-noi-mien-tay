@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi" data-v="bda44ecb">
+<html lang="vi" data-v="a257071f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=bda44ecb">
+<link rel="stylesheet" href="css/style.css?v=a257071f">
 </head>
 <body>
 <div id="app" class="is-loading" data-state="boot">
@@ -51,6 +51,7 @@
   <section id="screen-start" class="screen" hidden>
     <h1 class="logo" aria-label="Chợ nổi miền Tây"><span class="logo-a">Chợ nổi</span><span class="logo-b">miền Tây</span><span class="logo-c">Đọc trúng giọng, nhảy qua ghe!</span></h1>
     <div class="start-gap"></div>
+    <div class="title-song" id="title-song" hidden><div class="song-box"></div><span class="song-tag">Hồn Quê · Linda</span></div>
     <div class="card start-card">
       <div class="asr-box" id="asr-box" hidden aria-live="polite">
         <div class="asr-text" id="asr-text">Bạn chờ một chút nhé, chợ đang dọn hàng ra…</div>
@@ -138,16 +139,16 @@
   </div>
 
   <section id="screen-nospeech" class="screen" hidden>
+    <div class="logo" aria-label="Chợ nổi miền Tây"><span class="logo-a">Chợ nổi</span><span class="logo-b">miền Tây</span></div>
+    <div class="start-gap"></div>
     <div class="card start-card">
-      <div class="kicker">Đọc giọng miền Tây</div>
-      <h1 class="title">Chợ nổi<br>miền Tây</h1>
       <div class="title-sm warn" id="nospeech-title">Trình duyệt này chưa nghe được giọng nói</div>
       <p class="lead" id="nospeech-lead"></p>
-      <div class="howto" id="nospeech-howto"></div>
+      <a class="btn btn-primary btn-link" id="btn-open-chrome" hidden>Mở bằng Chrome</a>
       <button class="btn btn-primary" id="btn-copy-link" type="button">Sao chép link</button>
       <input class="link-box" id="link-box" type="text" readonly hidden aria-label="Link game">
-      <a class="btn btn-ghost btn-link" id="btn-open-chrome" hidden>Mở bằng Chrome</a>
-      <button class="btn btn-ghost" id="btn-try-here" type="button" hidden>Vẫn thử ở đây</button>
+      <div class="howto" id="nospeech-howto"></div>
+      <button class="link-btn" id="btn-try-here" type="button" hidden>Vẫn thử ở đây</button>
     </div>
     <div class="signature">made by Khoi M1nhon</div>
   </section>
@@ -179,6 +180,6 @@
   </div>
 </div>
 <noscript><p style="padding:24px;font-family:sans-serif;color:#fff">Cần bật JavaScript để chơi.</p></noscript>
-<script type="module" src="src/main.js?v=bda44ecb"></script>
+<script type="module" src="src/main.js?v=a257071f"></script>
 </body>
 </html>

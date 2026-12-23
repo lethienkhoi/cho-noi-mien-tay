@@ -1,6 +1,6 @@
 // Màn bắt đầu, bảng kết quả, lớp phủ (tạm dừng, xoay màn, đang tải, lỗi, micro/giọng nói).
-import { fmtScore } from './format.js?v=bda44ecb';
-import { Fireworks } from './fireworks.js?v=bda44ecb';
+import { fmtScore } from './format.js?v=a257071f';
+import { Fireworks } from './fireworks.js?v=a257071f';
 
 export class Screens {
   constructor(app) {
@@ -49,7 +49,8 @@ export class Screens {
       lead = 'Micro chỉ chạy khi trang mở bằng link an toàn (https). Mở đúng link game bên dưới bằng Chrome hoặc Safari.';
       blocks = [];
     } else if (sup.inApp) {
-      lead = `Đang mở trong ${sup.inApp}, trình duyệt trong app thường không cho nghe micro. Mở link bằng ${sup.ios ? 'Safari' : 'Chrome'} để chơi.`;
+      q('#nospeech-title').textContent = `Mở bằng ${sup.ios ? 'Safari' : 'Chrome'} để chơi nha`;
+      lead = `Bạn đang mở trong ${sup.inApp}. Trong đó micro thường bị chặn nên game không nghe được bạn đọc.`;
       blocks = [sup.ios ? HOW_INAPP_IOS : HOW_INAPP_ANDROID];
     } else {
       lead = 'Mở link game bằng Chrome (điện thoại Android) hoặc Safari (iPhone) để chơi.';
@@ -67,6 +68,7 @@ export class Screens {
       a.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;end`;
       a.hidden = false;
     } else a.hidden = true;
+    q('#btn-copy-link').className = 'btn ' + (a.hidden ? 'btn-primary' : 'btn-ghost');
     q('#btn-try-here').hidden = !(sup.api && sup.inApp && sup.secure);
     q('#link-box').value = url;
     this.noSpeechEl.hidden = false; this.start.hidden = true;

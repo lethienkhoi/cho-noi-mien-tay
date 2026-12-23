@@ -1,6 +1,6 @@
 // Vẽ cảnh bằng Canvas 2D từ sprite đã nướng sẵn (xem assets.js).
 // Toạ độ thế giới: đơn vị u (khung thiết kế rộng 390u như keyframe), chiều cao = chiều cao màn / tỉ lệ.
-import { CONFIG } from '../config.js?v=bda44ecb';
+import { CONFIG } from '../config.js?v=a257071f';
 
 const DEG = Math.PI / 180;
 
@@ -400,7 +400,7 @@ export class Renderer {
     const name = this.heroSprite();
     const m = this.assets.meta(name);
     const water = (m && m.anchors && m.anchors.water) || [0, 12];
-    if (g.state === 'title') { h.x = this.W * 0.5; h.y = Math.min(this.H * 0.6, this.H - 262); h.s *= 1.7; }   // màn bắt đầu: ghe mình to, nằm dưới thẻ chữ
+    if (g.state === 'title') { h.x = this.W * (this.titleShift ? 0.36 : 0.5); h.y = Math.min(this.H * 0.6, this.H - 262); h.s *= 1.7; }   // màn bắt đầu: ghe mình to, nằm dưới thẻ chữ
     let x = h.x, y = h.y, rot = Math.sin(t * 2.0) * 1.5 - 1, bob = Math.sin(t * 2.6) * 1.6;
     if (g.state === 'jumping' && g.jump) {
       const p = g.jumpPose();

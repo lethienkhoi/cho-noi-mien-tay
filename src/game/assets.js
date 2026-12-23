@@ -23,26 +23,30 @@ export class Assets {
   meta(name) { return this.manifest && this.manifest.sprites[name]; }
   url(name) { const m = this.meta(name); return m ? SPRITE_DIR + m.file + VER : ''; }
 
-  // Nạp danh sách sprite; không ném lỗi, ghi lại tên nạp hỏng để báo.
+  // Nạp một hình, thử lại tối đa 4 lần. (2026-12-24: Android trong Instagram rớt 1 hình là hiện bảng lỗi.
+  // Dựa vào onload, không dùng img.decode(): decode() trên WebView Android hay báo lỗi giả với SVG khi máy bận.)
+  loadOne(name) {
+    const m = this.meta(name);
+    if (!m) return Promise.reject(new Error('không có trong manifest'));
+    const go = (n) => new Promise((ok, bad) => {
+      const img = new Image(), t = setTimeout(() => bad(new Error('chờ lâu')), 12000);
+      img.onload = () => { clearTimeout(t); ok(img); };
+      img.onerror = () => { clearTimeout(t); bad(new Error('lỗi tải')); };
+      img.src = SPRITE_DIR + m.file + VER + (n ? (VER ? '&' : '?') + 'r=' + n : '');
+    }).catch((e) => { if (n >= 3) throw e; return new Promise((r) => setTimeout(r, 300 * (n + 1))).then(() => go(n + 1)); });
+    return go(0).then((img) => { this.images.set(name, img); return img; });
+  }
+  // Nạp danh sách, mỗi lúc 6 hình cho mạng yếu đỡ rớt; không ném lỗi, trả tên hình nạp hỏng.
   async loadImages(names, onProgress) {
-    let done = 0;
-    await Promise.all(names.map(async (name) => {
-      const m = this.meta(name);
-      try {
-        if (!m) throw new Error('không có trong manifest');
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = SPRITE_DIR + m.file + VER;
-        if (img.decode) await img.decode();
-        else await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; });
-        if (!img.naturalWidth && !img.width) throw new Error('ảnh rỗng');
-        this.images.set(name, img);
-      } catch (e) {
-        this.failed.push(name);
+    let done = 0, i = 0;
+    const work = async () => {
+      while (i < names.length) {
+        const name = names[i++];
+        try { await this.loadOne(name); } catch (e) { this.failed.push(name); }
+        done++; if (onProgress) onProgress(done / names.length);
       }
-      done++;
-      if (onProgress) onProgress(done / names.length);
-    }));
+    };
+    await Promise.all(Array.from({ length: 6 }, work));
     return this.failed.slice();
   }
 

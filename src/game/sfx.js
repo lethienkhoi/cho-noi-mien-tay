@@ -114,33 +114,43 @@ class Sound {
   }
 
   // ---- nhạc nền
+  // hai cảnh nhạc: 'title' (màn mở đầu) và 'game' (danh sách tracks, lặp lại). setHold: im khi bài TikTok đang phát.
+  setScene(sc) { if (sc === this.scene) return; this.scene = sc; this.restartMusic(); }
+  setHold(on) { if (this.hold === on) return; this.hold = on; if (!on) this.ensureMusic(); this.updateMusic(); }
   ensureMusic() {
-    if (!this.ctx || this.music || this.mode !== 'all') return;
-    this.music = { src: null, i: 0, tracks: [] };
+    if (!this.ctx || this.music || this.mode !== 'all' || this.hold) return;
+    this.music = { src: null, i: 0, run: 0, bufs: new Map() };
     fetch(new URL('playlist.json' + VER, NHAC_DIR)).then((r) => r.json()).then((j) => {
-      this.music.tracks = (j.tracks || []).map((f) => new URL(encodeURI(f) + VER, NHAC_DIR).href);
-      return this.playTrack(0, 0);
-    }).catch((e) => console.info('[cho-noi] nhạc nền lỗi', e && e.message));
+      const u = (f) => new URL(encodeURI(f) + VER, NHAC_DIR).href;
+      this.music.list = { title: (j.title || []).map(u), game: (j.tracks || []).map(u) };
+      this.restartMusic();
+    }).catch((e) => { this.music = null; console.info('[cho-noi] nhạc nền lỗi', e && e.message); });
   }
-  track(i) {                                                   // tải + giải mã một bài (nhớ lại để lặp)
-    const m = this.music; m.bufs = m.bufs || [];
-    if (!m.bufs[i]) m.bufs[i] = fetch(m.tracks[i]).then((r) => { if (!r.ok) throw new Error('nhạc ' + r.status); return r.arrayBuffer(); }).then((ab) => this.decode(ab));
-    return m.bufs[i].catch((e) => { m.bufs[i] = null; throw e; });
+  restartMusic() {
+    const m = this.music; if (!m || !m.list) return;
+    m.run++; if (m.src) { m.src.onended = null; try { m.src.stop(); } catch (e) { /* đã dừng */ } m.src = null; }
+    this.playTrack(0, 0, m.run);
   }
-  async playTrack(i, fails) {
-    const m = this.music, n = m.tracks.length; if (!n || fails >= n) return;
+  track(url) {                                                 // tải + giải mã một bài (nhớ lại để lặp)
+    const B = this.music.bufs;
+    if (!B.has(url)) B.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error('nhạc ' + r.status); return r.arrayBuffer(); }).then((ab) => this.decode(ab)));
+    return B.get(url).catch((e) => { B.delete(url); throw e; });
+  }
+  async playTrack(i, fails, run) {
+    const m = this.music, L = m.list[this.scene || 'title'], n = L.length; if (!n || fails >= n) return;
     let buf;
-    try { buf = await this.track(i); } catch (e) { return this.playTrack((i + 1) % n, fails + 1); }   // bài lỗi thì sang bài kế
+    try { buf = await this.track(L[i]); } catch (e) { if (run === m.run) this.playTrack((i + 1) % n, fails + 1, run); return; }   // bài lỗi thì sang bài kế
+    if (run !== m.run) return;
     const src = this.ctx.createBufferSource(); src.buffer = buf; src.connect(this.musicBus);
-    src.onended = () => this.playTrack((i + 1) % n, 0);
+    src.onended = () => { if (run === m.run) this.playTrack((i + 1) % n, 0, run); };
     src.start(this.now + 0.05); m.src = src; m.i = i;
     this.note('musicStart', this.mode === 'all'); this.updateMusic();
-    if (n > 1) this.track((i + 1) % n).catch(() => {});         // nạp sẵn bài kế
+    if (n > 1) this.track(L[(i + 1) % n]).catch(() => {});      // nạp sẵn bài kế
   }
   // đang chơi (micro mở) hay không: gọi từ main theo trạng thái game
   setRun(on) { if (this.inRun !== on) { this.inRun = on; this.updateMusic(); } }
   musicLevel() {
-    if (this.mode !== 'all') return 0;
+    if (this.mode !== 'all' || this.hold) return 0;
     let g = this.inRun ? MUSIC_RUN : MUSIC_BASE;
     if (this.now < this.duckUntil) g *= MUSIC_DUCK;
     return g;

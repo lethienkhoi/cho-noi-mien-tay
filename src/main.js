@@ -1,17 +1,18 @@
 // Khởi động game: nạp dữ liệu + sprite, nối Game <-> Renderer <-> UI, vòng lặp requestAnimationFrame.
 // Mọi đường dẫn đều tương đối để chạy được trong thư mục con của GitHub Pages.
-import { CONFIG } from './config.js?v=bda44ecb';
-import { Assets } from './game/assets.js?v=bda44ecb';
-import { Game } from './game/game.js?v=bda44ecb';
-import { Renderer } from './game/renderer.js?v=bda44ecb';
-import { Hud } from './ui/hud.js?v=bda44ecb';
-import { Panel } from './ui/panel.js?v=bda44ecb';
-import { Screens } from './ui/screens.js?v=bda44ecb';
-import { SpeechInput, speechSupport } from './speech/recognizer.js?v=bda44ecb';
-import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=bda44ecb';
-import { VoiceControl } from './speech/voice.js?v=bda44ecb';
-import { sfx } from './game/sfx.js?v=bda44ecb';
-import { SoundButton } from './ui/sound-button.js?v=bda44ecb';
+import { CONFIG } from './config.js?v=a257071f';
+import { Assets } from './game/assets.js?v=a257071f';
+import { Game } from './game/game.js?v=a257071f';
+import { Renderer } from './game/renderer.js?v=a257071f';
+import { Hud } from './ui/hud.js?v=a257071f';
+import { Panel } from './ui/panel.js?v=a257071f';
+import { Screens } from './ui/screens.js?v=a257071f';
+import { SpeechInput, speechSupport } from './speech/recognizer.js?v=a257071f';
+import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=a257071f';
+import { VoiceControl } from './speech/voice.js?v=a257071f';
+import { TitleSong } from './ui/title-song.js?v=a257071f';
+import { sfx } from './game/sfx.js?v=a257071f';
+import { SoundButton } from './ui/sound-button.js?v=a257071f';
 
 const VER = new URL(import.meta.url).search;          // ?v=… : dữ liệu, hình cùng phiên bản với code
 const app = document.getElementById('app');
@@ -55,7 +56,8 @@ const ASR_MAX_RTF = parseFloat(new URLSearchParams(location.search).get('asrmaxr
 const localSup = localAsrSupport();
 const localAsr = ASR_PARAM !== 'webspeech' && (localSup.ok || ASR_PARAM === 'local')
   ? new LocalSpeechInput({ opts: { method: 'modified_beam_search', hotwordsScore: 2.0 } }) : null;
-if (localAsr && localSup.ok) localAsr.load();       // tải ngay, song song với hình và lúc người chơi đọc hướng dẫn
+const IN_APP = speechSupport().inApp;               // Instagram, Zalo…: micro thường bị chặn, khỏi tải bộ nghe ~87 MB cho tới khi bấm "Vẫn thử"
+if (localAsr && localSup.ok && !IN_APP) localAsr.load();       // tải ngay, song song với hình và lúc người chơi đọc hướng dẫn
 
 async function boot() {
   screens.setLoading(0.02);
@@ -329,6 +331,7 @@ async function boot() {
   }
 
   function startRun() {
+    if (window.__choNoi && canListen() && !(btnStart.disabled && !screens.start.hidden)) { __choNoi.song.close(); sfx.setScene('game'); }
     window.__started = true;                              // đang chơi thì không tự tải lại
     sfx.unlock();                                        // iOS: mở khoá âm thanh ngay trong cú bấm Bắt đầu / Chơi lại
     if (btnStart.disabled && !screens.start.hidden) return;
@@ -349,7 +352,7 @@ async function boot() {
     panel.show(false); hud.show(false);
     if (game.paused) game.resume();
     game.toTitle();
-    if (canListen()) screens.showStart(game.best); else showNoSpeech();
+    if (canListen()) { screens.showStart(game.best); __choNoi.song.open(true); sfx.setScene('title'); } else showNoSpeech();
   }
   function showNoSpeech() { hud.show(false); panel.show(false); screens.showNoSpeech(support, pageUrl); }
   function resumeRun() {
@@ -375,7 +378,11 @@ async function boot() {
   });
   const btnCopy = document.getElementById('btn-copy-link');
   btnCopy.addEventListener('click', () => screens.copyLink(pageUrl, btnCopy));
-  document.getElementById('btn-try-here').addEventListener('click', () => { forceTry = true; screens.hideNoSpeech(); startRun(); });
+  document.getElementById('btn-try-here').addEventListener('click', () => {
+    forceTry = true; screens.hideNoSpeech();
+    if (localAsr && localSup.ok && speech.kind === 'local' && !localAsr.ready) { localAsr.load(); screens.showStart(game.best); updateStartBtn(); return; }   // giờ mới tải bộ nghe
+    startRun();
+  });
   document.getElementById('btn-reload').addEventListener('click', () => location.reload());
   document.getElementById('btn-continue').addEventListener('click', () => screens.hideError());
   const licEl = document.getElementById('overlay-licenses');
@@ -386,7 +393,12 @@ async function boot() {
   const soundBtn = new SoundButton(document.getElementById('btn-sound'), sfx);
   screens.fireworks.onBoom = () => sfx.crackle();
   // chạm lần đầu ở bất kỳ đâu cũng mở khoá (nhạc màn bắt đầu chạy sau cú chạm đầu tiên)
-  document.addEventListener('pointerdown', () => sfx.unlock(), { once: true, capture: true });
+  const song = new TitleSong(document.getElementById('title-song'), sfx);
+  document.addEventListener('pointerdown', (e) => {
+    const starting = !!e.target.closest('#btn-start, .overlay, #btn-sound');
+    if (!starting) song.play();                          // chạm đầu tiên ở màn mở đầu: bài Hồn Quê bắt đầu
+    sfx.unlock();
+  }, { once: true, capture: true });
   document.addEventListener('visibilitychange', () => sfx.setHidden(document.hidden));
   window.addEventListener('pageshow', () => sfx.setHidden(document.hidden));
 
@@ -411,6 +423,7 @@ async function boot() {
     if (dt > 0.05) dt = 0.05;          // tab vừa hiện lại / máy giật: không nhảy cóc
     if (document.hidden) dt = 0;
     game.update(dt);
+    renderer.titleShift = !song.el.hidden;                // chừa chỗ cho khung nhạc
     renderer.frame(dt);
     // mái chèo khua nước theo nhịp, chỉ khi đang chèo ghe (cấp 0) và ghe hàng đang tới
     if (game.state === 'playing' && !game.paused && !game.frozen && game.tier === 0 && dt > 0) {
@@ -427,17 +440,25 @@ async function boot() {
 
   screens.setLoading(null);
   app.classList.remove('is-loading');
-  if (canListen()) screens.showStart(game.best); else showNoSpeech();
+  if (canListen()) { screens.showStart(game.best); song.open(false); } else showNoSpeech();
   app.dataset.state = 'title';
 
   if (failed.length) {
     console.warn('[cho-noi] sprite nạp lỗi:', failed.join(', '));
-    screens.showError(`Thiếu ${failed.length} hình (${failed.slice(0, 3).join(', ')}${failed.length > 3 ? '…' : ''}). Tải lại trang thử nha, hoặc chơi tạm.`, true);
+    // thiếu vài hình: tải lại ngầm, chơi bình thường; chỉ báo khi mạng hỏng hẳn
+    if (failed.length > names.length / 3) screens.showError('Mạng yếu quá, hình chưa tải đủ. Tải lại trang thử nha, hoặc chơi tạm.', true);
+    const k0 = () => renderer.bakeAll();
+    const again = (list, n) => setTimeout(async () => {
+      const left = [];
+      for (const x of list) { try { await assets.loadOne(x); } catch (e) { left.push(x); } }
+      k0(); if (left.length && n < 5) again(left, n + 1);
+    }, 3000 * n);
+    again(failed, 1);
   }
 
   // cho B4 và kiểm thử
   window.game = game;
-  window.__choNoi = { shot, paintShot, pickRoast, game, renderer, assets, panel, hud, screens, startRun, toTitle, speech, support, localAsr, webSpeech, localSup, sfx, soundBtn };
+  window.__choNoi = { song, shot, paintShot, pickRoast, game, renderer, assets, panel, hud, screens, startRun, toTitle, speech, support, localAsr, webSpeech, localSup, sfx, soundBtn };
 }
 
 boot().catch((e) => {

@@ -76,4 +76,4 @@ melody(tr, 'E5:1.5 G5:.5 A5:2 G5:1 E5:1 D5:2 E5:1 D5:.5 C5:.5 A4:2 C5:4 E5:1.5 D
 melody(tr, 'E5:1.5 G5:.5 A5:2 G5:1 E5:1 D5:2 E5:1 D5:.5 C5:.5 A4:2 C5:4 E5:1.5 D5:.5 C5:1 E5:1 G5:3 E5:1 A5:2 G5:2 D5:4', b, 8 * b, .24, 'sao')
 melody(tr, 'A4:1 C5:1 D5:1 E5:1 G5:3 E5:1 D5:1.5 E5:.5 C5:2 G4:4 A4:1 D5:1 E5:2 G5:2 A5:2 C6:3 A5:1 G5:2 D5:2 E5:1.5 G5:.5 A5:2 G5:1 E5:1 D5:2 C5:1 E5:1 A4:2 G4:4 A4:2 C5:2 E5:2 D5:2 F5:2 A5:2 G5:4 C5:6', b, 40 * b, .26, 'sao')
 save(tr, '2', len(seq) * 4 * b + 1)
-json.dump({'_note': 'Nhạc nền phát lần lượt rồi lặp lại từ đầu. Muốn đổi bài: chép file mp3/m4a mà bạn có quyền dùng vào thư mục này rồi sửa tên trong tracks.', 'tracks': ['1.mp3', '2.mp3']}, open(OUT + '/playlist.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+# playlist.json sửa tay
