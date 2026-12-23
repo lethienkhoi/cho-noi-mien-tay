@@ -3,6 +3,7 @@
 // nướng một lần thì mỗi khung chỉ còn là chép bitmap -> giữ 60fps trên máy tầm trung.
 
 const SPRITE_DIR = 'assets/sprites/';
+const VER = new URL(import.meta.url).search;
 
 export class Assets {
   constructor() {
@@ -13,14 +14,14 @@ export class Assets {
   }
 
   async loadManifest() {
-    const res = await fetch(SPRITE_DIR + 'manifest.json', { cache: 'no-cache' });
+    const res = await fetch(SPRITE_DIR + 'manifest.json' + VER);
     if (!res.ok) throw new Error('manifest ' + res.status);
     this.manifest = await res.json();
     return this.manifest;
   }
 
   meta(name) { return this.manifest && this.manifest.sprites[name]; }
-  url(name) { const m = this.meta(name); return m ? SPRITE_DIR + m.file : ''; }
+  url(name) { const m = this.meta(name); return m ? SPRITE_DIR + m.file + VER : ''; }
 
   // Nạp danh sách sprite; không ném lỗi, ghi lại tên nạp hỏng để báo.
   async loadImages(names, onProgress) {
@@ -31,7 +32,7 @@ export class Assets {
         if (!m) throw new Error('không có trong manifest');
         const img = new Image();
         img.decoding = 'async';
-        img.src = SPRITE_DIR + m.file;
+        img.src = SPRITE_DIR + m.file + VER;
         if (img.decode) await img.decode();
         else await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; });
         if (!img.naturalWidth && !img.width) throw new Error('ảnh rỗng');

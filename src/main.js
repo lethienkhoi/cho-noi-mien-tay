@@ -1,18 +1,19 @@
 // Khởi động game: nạp dữ liệu + sprite, nối Game <-> Renderer <-> UI, vòng lặp requestAnimationFrame.
 // Mọi đường dẫn đều tương đối để chạy được trong thư mục con của GitHub Pages.
-import { CONFIG } from './config.js?v=54e2da89';
-import { Assets } from './game/assets.js?v=54e2da89';
-import { Game } from './game/game.js?v=54e2da89';
-import { Renderer } from './game/renderer.js?v=54e2da89';
-import { Hud } from './ui/hud.js?v=54e2da89';
-import { Panel } from './ui/panel.js?v=54e2da89';
-import { Screens } from './ui/screens.js?v=54e2da89';
-import { SpeechInput, speechSupport } from './speech/recognizer.js?v=54e2da89';
-import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=54e2da89';
-import { VoiceControl } from './speech/voice.js?v=54e2da89';
-import { sfx } from './game/sfx.js?v=54e2da89';
-import { SoundButton } from './ui/sound-button.js?v=54e2da89';
+import { CONFIG } from './config.js?v=bda44ecb';
+import { Assets } from './game/assets.js?v=bda44ecb';
+import { Game } from './game/game.js?v=bda44ecb';
+import { Renderer } from './game/renderer.js?v=bda44ecb';
+import { Hud } from './ui/hud.js?v=bda44ecb';
+import { Panel } from './ui/panel.js?v=bda44ecb';
+import { Screens } from './ui/screens.js?v=bda44ecb';
+import { SpeechInput, speechSupport } from './speech/recognizer.js?v=bda44ecb';
+import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=bda44ecb';
+import { VoiceControl } from './speech/voice.js?v=bda44ecb';
+import { sfx } from './game/sfx.js?v=bda44ecb';
+import { SoundButton } from './ui/sound-button.js?v=bda44ecb';
 
+const VER = new URL(import.meta.url).search;          // ?v=… : dữ liệu, hình cùng phiên bản với code
 const app = document.getElementById('app');
 const canvas = document.getElementById('scene');
 const screens = new Screens(app);
@@ -36,7 +37,7 @@ setUnit();
 function spriteList(man, phrases) {
   const S = man.sprites, out = new Set();
   const add = (n) => { if (n && S[n]) out.add(n); };
-  ['bank_far', 'bank_near', 'egret_up', 'egret_dn', 'hero_scream', 'nonla', 'fg_hyacinth', 'fg_branch', 'bowl', 'fish', 'durian'].forEach(add);
+  ['bank_far', 'bank_near', 'egret_up', 'egret_dn', 'duck', 'duckling', 'fg_lotus', 'hero_scream', 'nonla', 'fg_hyacinth', 'fg_branch', 'bowl', 'fish', 'durian'].forEach(add);
   Object.keys(S).filter((n) => /^(far|mid)_\d+$/.test(n)).forEach(add);
   for (const v of man.vehicles) [v.sprite, v.cocky, v.empty, v.play, v.playCocky, v.jump].forEach(add);
   for (const k of man.vendors) for (const f of man.vendorFaces) add(`${k}_${f}`);
@@ -61,7 +62,7 @@ async function boot() {
   const assets = new Assets();
   let phrases, man;
   try {
-    const [pr, mr] = await Promise.all([fetch('data/phrases.json', { cache: 'no-cache' }), assets.loadManifest()]);
+    const [pr, mr] = await Promise.all([fetch('data/phrases.json' + VER), assets.loadManifest()]);
     if (!pr.ok) throw new Error('phrases ' + pr.status);
     phrases = await pr.json(); man = mr;
   } catch (e) {
@@ -118,7 +119,7 @@ async function boot() {
 
   // ---- câu chọc ở màn kết quả (data/roasts.json). Lỗi thì không hiện câu, không vỡ màn.
   let roasts = null;
-  fetch('data/roasts.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => { roasts = j; })
+  fetch('data/roasts.json' + VER).then((r) => (r.ok ? r.json() : null)).then((j) => { roasts = j; })
     .catch((e) => { console.info('[cho-noi] không tải được roasts.json', e); });
   const lastRoast = {};
   function pickRoast(score, newRecord) {
@@ -139,7 +140,7 @@ async function boot() {
   }
   renderer.setSprites(names);
   const hud = new Hud(document.getElementById('hud'), man.vehicles);
-  const panel = new Panel(document.getElementById('panel'));
+  const panel = new Panel(document.getElementById('panel'), { stalls: man.stallMap, url: (n) => assets.url(n) });
 
   // ---- cỡ khung
   const probe = document.getElementById('safe-probe');
@@ -328,6 +329,7 @@ async function boot() {
   }
 
   function startRun() {
+    window.__started = true;                              // đang chơi thì không tự tải lại
     sfx.unlock();                                        // iOS: mở khoá âm thanh ngay trong cú bấm Bắt đầu / Chơi lại
     if (btnStart.disabled && !screens.start.hidden) return;
     if (pendingUse && speech && !running()) { speech.use(...pendingUse); app.dataset.asr = pendingUse[1]; pendingUse = null; }

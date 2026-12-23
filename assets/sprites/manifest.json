@@ -1187,6 +1187,27 @@
    "h": 23,
    "ox": 29,
    "oy": 6
+  },
+  "duck": {
+   "file": "duck.svg",
+   "w": 55,
+   "h": 45,
+   "ox": 24,
+   "oy": 36
+  },
+  "duckling": {
+   "file": "duckling.svg",
+   "w": 36,
+   "h": 28,
+   "ox": 16,
+   "oy": 21
+  },
+  "fg_lotus": {
+   "file": "fg_lotus.svg",
+   "w": 97,
+   "h": 61,
+   "ox": 48,
+   "oy": 43
   }
  },
  "vendors": [

@@ -20,7 +20,8 @@ export const CONFIG = {
   TIME_GRACE: 0.4,         // giây ân hạn sau khi thanh thời gian hết, trước khi hai ghe chạm
 
   // ---- level câu theo số ghe đã qua: qua >= mốc thì mở level kế (level 5 chưa có câu -> lấy level cao nhất có sẵn)
-  LEVEL_AT: [0, 3, 7, 13, 20], // level 1: 0–2, level 2: 3–6, level 3: 7–12, level 4: 13–19, level 5: 20+
+  // 2026-12-23 (Khôi): tính theo ĐIỂM. Dưới 500 điểm toàn câu ngắn 2–3 chữ, từ 500 câu bắt đầu dài ra.
+  LEVEL_SCORE: [0, 500, 1100, 1900, 2900],
   LOWER_LEVEL_CHANCE: 0.2,  // thỉnh thoảng lấy câu level thấp hơn cho đỡ ngộp
   AVOID_RECENT: 6,          // không ra câu na ná (chung từ 2 chữ) với N câu gần nhất
   SEEN_KEY: 'choNoiMienTay.seen.v1', // các câu đã gặp, nhớ giữa các ván
@@ -39,7 +40,7 @@ export const CONFIG = {
   LANE_Y_FRAC: 0.56,        // mặt nước của làn chạy = 56% chiều cao khung (giữa màn: trên là chợ nổi, dưới là khung chữ)
   LANE_MIN_Y: 380,          // màn thấp: làn không lên sát hậu cảnh hơn mốc này
   LANE_PANEL_GAP: 30,       // làn luôn cao hơn mép trên khung chữ (ước lượng khung cao nhất) ít nhất bấy nhiêu u
-  PANEL_MAX_H: 250,         // khung chữ cao nhất (câu level 4, 3 dòng) + lề dưới 22u
+  PANEL_MAX_H: 268,         // khung chữ cao nhất (câu level 4, 3 dòng) + lề dưới 22u
   HERO_X: 84,               // tâm ghe mình (~20% bề rộng)
   HERO_W: 94,               // bề rộng ghe mình (u); phương tiện có mũi dài lấy HERO_WS để NHÂN VẬT không bị teo
   HERO_WS: [94, 114, 118, 126, 126, 114],
@@ -69,6 +70,8 @@ export const CONFIG = {
 
   // ---- tốc độ cảnh: trôi parallax nhân theo tốc độ ghe hàng (so với lúc mới vào)
   SPEED_DRIFT_MAX: 2.2,
+
+  // ---- nhạc nền: xem assets/audio/nhac/playlist.json
 
   // ---- cảnh theo giờ trong ngày, đổi mỗi lần lên đời (2026-12-23): sáng sớm, ban ngày, trưa nắng, hoàng hôn, chạng vạng, đêm trăng
   // sky: 4 màu từ trên xuống chân trời; water: 4 màu; tint [màu, độ đậm] phủ lên bờ; sun [x, y, bán kính, màu, quầng]; night 0..1

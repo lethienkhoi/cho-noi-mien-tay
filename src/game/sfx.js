@@ -18,8 +18,8 @@ const TAUNT_DIR = new URL('assets/audio/taunts/', ROOT);
 const CUSTOM_DIR = new URL('assets/audio/taunts_custom/', ROOT);
 
 const MASTER = 0.9;
-const MUSIC_BASE = 0.16;   // màn bắt đầu / kết quả
-const MUSIC_RUN = 0.045;   // đang chơi, micro đang nghe (≈ -11 dB so với MUSIC_BASE)
+const MUSIC_BASE = 0.2;    // màn bắt đầu / kết quả
+const MUSIC_RUN = 0.05;    // đang chơi, micro đang nghe (≈ -11 dB so với MUSIC_BASE)
 const MUSIC_DUCK = 0.25;   // nhân thêm khi người bán chửi
 const SFX_GAIN = 0.8;
 const VOICE_GAIN = 1.0;
@@ -30,74 +30,10 @@ function readMode() {
 }
 function saveMode(m) { try { localStorage.setItem(LS_KEY, m); } catch (e) { /* chế độ riêng tư: chỉ nhớ trong phiên */ } }
 
-// ---------------------------------------------------------------- nhạc nền: vòng lặp ngũ cung kiểu đờn tranh + đờn kìm
-// Hơi Bắc (vui): hò xự xang xê cống ~ G A C D E. 116 nhịp/phút, 8 ô nhịp 4/4 (16,6 s), móc đơn = 1 ô lưới.
-// Đờn tranh: tiếng gảy tổng hợp cộng hoạ âm, nốt dài có luyến lên (vuốt) và rung (nhấn). Đờn kìm: bè trầm.
-// Song lang: tiếng gõ gỗ phách 2 và 4. Đuôi nốt quấn vòng về đầu bộ đệm nên vòng lặp liền, không có tiếng tách.
-const MEL = [
-  'G4 A4 C5 - A4 G4 E4 G4', 'A4 - - G4 A4 C5 D5 -', 'E5 D5 C5 A4 C5 - A4 G4', 'E4 G4 A4 - G4 - - .',
-  'C5 D5 E5 - D5 C5 A4 C5', 'D5 - C5 A4 G4 A4 C5 -', 'A4 G4 E4 G4 A4 C5 A4 G4', 'E4 - D4 E4 G4 - - .',
-];
-const BASS = ['C3', 'A2', 'C3', 'G2', 'C3', 'D3', 'A2', 'G2'];
-const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const midi = (n) => 12 * (parseInt(n.slice(1), 10) + 1) + NOTE[n[0]];
+// Nhạc nền (2026-12-23): 2 bài trong assets/audio/nhac/playlist.json, hết bài này sang bài kia rồi lặp lại (dev/tools/make_music.py).
+const VER = new URL(import.meta.url).search;
+const NHAC_DIR = new URL('assets/audio/nhac/', ROOT);
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-
-function renderMusic(sr) {
-  const BPM = 116, step = 60 / BPM / 2, steps = MEL.length * 8, len = Math.round(steps * step * sr);
-  const out = new Float32Array(len);
-  // gảy dây: cộng hoạ âm, tắt dần (hoạ âm cao tắt nhanh hơn), luyến từ dưới lên và rung sau 0,18s cho nốt dài
-  const pluck = (t0, m, dur, amp, { harm = 5, bright = 1.1, decay = 0.55, slide = 0, vib = 0 } = {}) => {
-    const f0 = hz(m), n0 = Math.round(t0 * sr), n = Math.round(Math.min(dur + decay * 2.2, 3) * sr);
-    const ph = new Float64Array(harm), a = [], tau = [];
-    for (let h = 0; h < harm; h++) { a.push(amp / Math.pow(h + 1, bright)); tau.push(decay / (1 + 0.7 * h)); }
-    for (let i = 0; i < n; i++) {
-      const t = i / sr;
-      let semi = 0;
-      if (slide && t < 0.07) semi = -slide * (1 - t / 0.07);
-      if (vib && t > 0.18) semi += vib * Math.sin(2 * Math.PI * 5.2 * (t - 0.18)) * Math.min(1, (t - 0.18) / 0.15);
-      const f = f0 * Math.pow(2, semi / 12);
-      const att = t < 0.004 ? t / 0.004 : 1;
-      const rel = t > dur + decay * 1.6 ? Math.max(0, 1 - (t - dur - decay * 1.6) / (decay * 0.6)) : 1;
-      let s = 0;
-      for (let h = 0; h < harm; h++) {
-        ph[h] += 2 * Math.PI * f * (h + 1) / sr;
-        s += a[h] * Math.exp(-t / tau[h]) * Math.sin(ph[h]);
-      }
-      out[(n0 + i) % len] += s * att * rel;
-    }
-  };
-  // song lang (gỗ): tiếng gõ khô ngắn
-  const wood = (t0, f, amp) => {
-    const n0 = Math.round(t0 * sr), n = Math.round(0.06 * sr);
-    let seed = 12345 + n0;
-    for (let i = 0; i < n; i++) {
-      const t = i / sr; seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      const nz = (seed / 0x7fffffff) * 2 - 1;
-      out[(n0 + i) % len] += amp * Math.exp(-t / 0.012) * (0.75 * Math.sin(2 * Math.PI * f * t) + 0.25 * nz);
-    }
-  };
-  MEL.forEach((bar, b) => {
-    const toks = bar.split(/\s+/);
-    toks.forEach((tok, k) => {
-      if (tok === '-' || tok === '.') return;
-      let d = 1; while (toks[k + d] === '-') d++;
-      const t0 = (b * 8 + k) * step, long = d >= 2;
-      pluck(t0, midi(tok), d * step, 0.2, { harm: 5, bright: 1.05, decay: long ? 0.7 : 0.42, slide: long && k % 2 === 0 ? 2 : 0, vib: long ? 0.35 : 0 });
-      if (k % 4 === 0 && !long) pluck(t0 + 0.035, midi(tok) - 12, step, 0.05, { harm: 3, decay: 0.3 }); // tiếng phụ một quãng tám dưới
-    });
-    const root = midi(BASS[b]);
-    pluck(b * 8 * step, root, 2 * step, 0.2, { harm: 4, bright: 1.4, decay: 0.5 });
-    pluck((b * 8 + 4) * step, root + 7, 2 * step, 0.15, { harm: 4, bright: 1.4, decay: 0.45 });
-    pluck((b * 8 + 6) * step, root + 12, step, 0.09, { harm: 4, bright: 1.4, decay: 0.3 });
-    for (const k of [2, 6]) wood((b * 8 + k) * step, 1750, 0.16);
-    wood((b * 8 + 7) * step, 1750, 0.07);
-    wood(b * 8 * step, 520, 0.12);
-  });
-  let peak = 0; for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(out[i]));
-  const k = peak > 0 ? 0.9 / peak : 1; for (let i = 0; i < len; i++) out[i] *= k;
-  return out;
-}
 
 // ---------------------------------------------------------------- bộ âm thanh
 class Sound {
@@ -180,23 +116,26 @@ class Sound {
   // ---- nhạc nền
   ensureMusic() {
     if (!this.ctx || this.music || this.mode !== 'all') return;
-    this.music = { buf: null, src: null };
-    // dựng vòng lặp sau cú bấm (không làm chậm cử chỉ), ~16 s mono 22,05 kHz
-    setTimeout(() => {
-      try {
-        const sr = 22050, data = renderMusic(sr);
-        const buf = this.ctx.createBuffer(1, data.length, sr);
-        buf.getChannelData(0).set(data);
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf; src.loop = true;
-        const tone = this.ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 5200;
-        src.connect(tone); tone.connect(this.musicBus);
-        src.start(this.now + 0.05);
-        this.music = { buf, src };
-        this.note('musicStart', this.mode === 'all');
-        this.updateMusic();
-      } catch (e) { console.info('[cho-noi] nhạc nền lỗi', e); }
-    }, 30);
+    this.music = { src: null, i: 0, tracks: [] };
+    fetch(new URL('playlist.json' + VER, NHAC_DIR)).then((r) => r.json()).then((j) => {
+      this.music.tracks = (j.tracks || []).map((f) => new URL(encodeURI(f) + VER, NHAC_DIR).href);
+      return this.playTrack(0, 0);
+    }).catch((e) => console.info('[cho-noi] nhạc nền lỗi', e && e.message));
+  }
+  track(i) {                                                   // tải + giải mã một bài (nhớ lại để lặp)
+    const m = this.music; m.bufs = m.bufs || [];
+    if (!m.bufs[i]) m.bufs[i] = fetch(m.tracks[i]).then((r) => { if (!r.ok) throw new Error('nhạc ' + r.status); return r.arrayBuffer(); }).then((ab) => this.decode(ab));
+    return m.bufs[i].catch((e) => { m.bufs[i] = null; throw e; });
+  }
+  async playTrack(i, fails) {
+    const m = this.music, n = m.tracks.length; if (!n || fails >= n) return;
+    let buf;
+    try { buf = await this.track(i); } catch (e) { return this.playTrack((i + 1) % n, fails + 1); }   // bài lỗi thì sang bài kế
+    const src = this.ctx.createBufferSource(); src.buffer = buf; src.connect(this.musicBus);
+    src.onended = () => this.playTrack((i + 1) % n, 0);
+    src.start(this.now + 0.05); m.src = src; m.i = i;
+    this.note('musicStart', this.mode === 'all'); this.updateMusic();
+    if (n > 1) this.track((i + 1) % n).catch(() => {});         // nạp sẵn bài kế
   }
   // đang chơi (micro mở) hay không: gọi từ main theo trạng thái game
   setRun(on) { if (this.inRun !== on) { this.inRun = on; this.updateMusic(); } }

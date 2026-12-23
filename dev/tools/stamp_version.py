@@ -8,13 +8,16 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 files = sorted(glob.glob(os.path.join(ROOT, 'src', '**', '*.js'), recursive=True)) + [os.path.join(ROOT, 'index.html'), os.path.join(ROOT, 'css', 'style.css')]
 
 def strip(s):
-    return re.sub(r'(\.(?:js|css))\?v=[0-9a-z]+', r'\1', s)
+    return re.sub(r'data-v="[0-9a-z]*"', 'data-v=""', re.sub(r'(\.(?:js|css))\?v=[0-9a-z]+', r'\1', s))
 
 # mã phiên bản = băm nội dung (đã bỏ dấu cũ) của toàn bộ code, đổi code thì đổi mã
 h = hashlib.sha1()
 for f in files:
     h.update(strip(open(f, encoding='utf-8').read()).encode())
+for f in sorted(glob.glob(os.path.join(ROOT, 'data', '*.json')) + glob.glob(os.path.join(ROOT, 'assets', 'sprites', '*')) + glob.glob(os.path.join(ROOT, 'assets', 'audio', 'nhac', '*'))):
+    h.update(open(f, 'rb').read())          # đổi câu, hình, nhạc cũng đổi mã
 V = h.hexdigest()[:8]
+open(os.path.join(ROOT, 'version.json'), 'w').write('{"v":"%s"}\n' % V)
 
 PATTERNS = [
     r"""((?:from|import)\s*\(?\s*['"]\.{1,2}/[^'"?]+\.js)(?:\?v=[0-9a-z]+)?(['"])""",          # import ... from './x.js'
@@ -29,6 +32,7 @@ for f in files:
     t = s
     for p in PATTERNS:
         t = re.sub(p, lambda m: f'{m.group(1)}?v={V}{m.group(2)}', t)
+    t = re.sub(r'data-v="[0-9a-z]*"', f'data-v="{V}"', t)
     if t != s:
         open(f, 'w', encoding='utf-8').write(t); changed += 1
 print(f'phiên bản {V}: sửa {changed} file')

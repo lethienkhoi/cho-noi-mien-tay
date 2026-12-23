@@ -119,7 +119,7 @@ def run_vp(b, w, h):
     # ---- 5. câu dài mức 4 (đặt số ghe đã qua = 13)
     wait_state(pg, 'playing', 5000)
     lv4 = force_next(pg, 'p.level === 4 && p.phienAm.length > 50')
-    ev(pg, 'game.passed = 13')
+    ev(pg, 'game.passed = 13; game.score = 2000')
     p = phrase(pg); say(pg, p['ct'], False, True)
     pg.wait_for_function('game.state === "playing" && game.round.phrase.level === 4', timeout=5000)
     pg.wait_for_function('game.taunts.length === 0', timeout=3000)
@@ -128,7 +128,7 @@ def run_vp(b, w, h):
     pg.screenshot(path=f'{QA}/b5_{tag}_6_long_lv4.png')
     G = geom(pg)
     ok(G['lane'] + 14 < G['uiBottom'], f'câu dài: khung chữ (y={G["uiBottom"]:.0f}) không đè làn (y={G["lane"]:.0f})')
-    lvl = ev(pg, '[0,2,3,6,7,12,13,19,20,30].map((n) => [n, game.picker.pick(n).level])')
+    lvl = ev(pg, '[0,4,5,10,11,18,19,28,29,40].map((n) => [n, game.picker.pick(n * 100).level])')
     ok(all(l >= 1 for _, l in lvl) and any(l == 5 for _, l in lvl), f'chọn được câu mọi mức, có mức 5 ({lvl})')
     thaw(pg)
     # ---- 6. thua: bảng kết quả chỉ hiện hình vụ đụng cuối, không hiện các cấp (Khôi 2026-11-18)
@@ -145,7 +145,7 @@ def run_levels(b):
     ctx, pg, errs = open_vp(b, 390, 844)
     rows = ev(pg, '''(async () => { const m = await import("./src/game/phrases.js");
         return game.data.phrases.map((p) => [p.id, p.level, m.wordCount(p.phienAm), +m.roundTime(p, 0).toFixed(2), +m.roundTime(p, 30).toFixed(2)]); })()''')
-    lv = ev(pg, '''(async () => { const m = await import("./src/game/phrases.js"); return [0,2,3,6,7,12,13,19,20].map((n) => m.levelForPasses(n)); })()''')
+    lv = ev(pg, '''(async () => { const m = await import("./src/game/phrases.js"); return [0,4,5,10,11,18,19,28,29].map((n) => m.levelForScore(n * 100)); })()''')
     ok(lv == [1, 1, 2, 2, 3, 3, 4, 4, 5], f'mức theo số ghe qua: {lv}')
     for pid, l, n, t0, t30 in rows:
         if t30 < 1.6 + 0.22 * n - 0.01: ok(False, f'câu {pid} dưới sàn')

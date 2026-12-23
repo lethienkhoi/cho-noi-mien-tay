@@ -1,7 +1,7 @@
 // Khung chữ dưới: phiên âm to (âm đổi tô đỏ) + chính tả nhỏ trong ngoặc + thanh thời gian
 // + dòng "Đang nghe: …" (B4) và tô dần các chữ đã đọc đúng. Không bao giờ hiện câu kế tiếp.
-import { phoneticSegments } from '../game/phrases.js?v=54e2da89';
-import { CONFIG } from '../config.js?v=54e2da89';
+import { phoneticSegments } from '../game/phrases.js?v=bda44ecb';
+import { CONFIG } from '../config.js?v=bda44ecb';
 
 // cỡ chữ (px ở khung 390) theo độ dài câu phiên âm
 function fontSizeFor(text) {
@@ -14,9 +14,14 @@ function fontSizeFor(text) {
   return 23;
 }
 
+// tên ghe trên bảng gỗ
+const STALL_NAME = { 'ca-dong': 'Ghe cá đồng', 'bun-rieu': 'Ghe bún riêu', rau: 'Ghe rau', 'trai-cay': 'Ghe trái cây', nuoc: 'Ghe nước mát', banh: 'Ghe bánh', 'com-tam': 'Ghe cơm tấm',
+  'ca-phe': 'Ghe cà phê', 'hu-tieu': 'Ghe hủ tiếu', snack: 'Ghe ăn vặt', 'lau-mam': 'Ghe lẩu mắm', vit: 'Ghe vịt', ruou: 'Ghe đờn ca' };
+
 export class Panel {
-  constructor(root) {
-    this.el = root;
+  constructor(root, art = null) {
+    this.el = root; this.art = art;
+    this.sign = root.querySelector('#panel-sign'); this.signIco = root.querySelector('#panel-sign-ico'); this.signText = root.querySelector('#panel-sign-text');
     this.title = root.querySelector('#panel-title');
     this.big = root.querySelector('#phrase-big');
     this.small = root.querySelector('#phrase-small');
@@ -56,6 +61,7 @@ export class Panel {
     this.el.classList.remove('is-passed', 'is-crash');
     this.title.hidden = true; this.chips.hidden = true; this.bar.hidden = false; this.heard.hidden = false;
     this.setPhrase(p);
+    if (this.art && this.art.stalls[p.stall]) { this.signIco.src = this.art.url(this.art.stalls[p.stall]); this.signText.textContent = STALL_NAME[p.stall] || 'Ghe hàng'; this.sign.hidden = false; } else this.sign.hidden = true;
     this.setHeard('');
     this.lastFrac = -1; this.setTime(1);
   }

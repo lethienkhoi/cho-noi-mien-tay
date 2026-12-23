@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-v="bda44ecb">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -8,10 +8,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <title>Chợ nổi miền Tây</title>
+<script>
+/* điện thoại giữ bản cũ trong bộ nhớ đệm: hỏi mã phiên bản mới nhất, khác thì tự tải lại đúng một lần */
+(function () {
+  var cur = document.documentElement.getAttribute('data-v'), q = new URLSearchParams(location.search);
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.v || !cur || j.v === cur || q.get('moi') === j.v || window.__started) return;
+    q.set('moi', j.v); location.replace(location.pathname + '?' + q.toString());
+  }).catch(function () {});
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=54e2da89">
+<link rel="stylesheet" href="css/style.css?v=bda44ecb">
 </head>
 <body>
 <div id="app" class="is-loading" data-state="boot">
@@ -27,6 +37,7 @@
   </header>
 
   <section id="panel" class="panel" hidden aria-live="polite">
+    <div class="panel-sign" id="panel-sign" hidden><img id="panel-sign-ico" alt="" aria-hidden="true"><span id="panel-sign-text"></span></div>
     <div class="panel-title" id="panel-title" hidden>Đụng ghe rồi!</div>
     <div class="phrase">
       <span class="phrase-big" id="phrase-big"></span>
@@ -38,19 +49,17 @@
   </section>
 
   <section id="screen-start" class="screen" hidden>
+    <h1 class="logo" aria-label="Chợ nổi miền Tây"><span class="logo-a">Chợ nổi</span><span class="logo-b">miền Tây</span><span class="logo-c">Đọc trúng giọng, nhảy qua ghe!</span></h1>
+    <div class="start-gap"></div>
     <div class="card start-card">
-      <div class="kicker">Đọc giọng miền Tây</div>
-      <h1 class="title">Chợ nổi<br>miền Tây</h1>
-      <p class="lead">Ghe hàng chạy tới. Đọc to câu trên ghe cho kịp để nhảy qua, chậm là đụng ghe. Đọc giọng miền Tây được cộng thêm điểm.</p>
-      <p class="mic-note" id="start-note"><span class="mic-ico" aria-hidden="true"></span><span>Game cần <b>micro</b>. Bấm Bắt đầu, cho phép micro, rồi <b>đọc to câu trên khung chữ</b>.</span></p>
-      <div class="start-best">Kỷ lục: <b id="start-best">0</b> điểm</div>
       <div class="asr-box" id="asr-box" hidden aria-live="polite">
         <div class="asr-text" id="asr-text">Bạn chờ một chút nhé, chợ đang dọn hàng ra…</div>
         <div class="bar asr-bar" id="asr-bar"><div class="bar-fill" id="asr-fill" style="transform:scaleX(0)"></div></div>
         <button class="btn btn-ghost btn-sm" id="btn-asr-retry" type="button" hidden>Thử lại</button>
       </div>
       <button class="btn btn-primary" id="btn-start" type="button">Bắt đầu</button>
-      <button class="link-btn" id="btn-licenses" type="button">Nguồn và giấy phép</button>
+      <p class="start-note" id="start-note">Cho phép micro, ghe tới thì đọc to câu trên khung chữ. Đọc giọng miền Tây được thêm điểm.</p>
+      <div class="start-foot"><span class="start-best">Kỷ lục <b id="start-best">0</b></span><button class="link-btn" id="btn-licenses" type="button">Nguồn và giấy phép</button></div>
     </div>
     <div class="signature">made by Khoi M1nhon</div>
   </section>
@@ -63,7 +72,7 @@
         <li><b>sherpa-onnx</b> (k2-fsa, Apache-2.0) dựng sang WebAssembly, kèm <b>onnxruntime</b> (Microsoft, MIT) và các thư viện kaldi-native-fbank, kaldifst, kaldi-decoder, simple-sentencepiece (Apache-2.0), OpenFst (Apache-2.0), utf8proc (MIT), nlohmann/json (MIT), kissfft (BSD-3), Eigen (MPL-2.0).</li>
         <li>Âm thanh chỉ xử lý ngay trên máy, không gửi đi đâu. Khi máy không chạy được bộ nghe này, game dùng bộ nghe của trình duyệt (cần mạng).</li>
         <li>Phông chữ: Baloo 2, Be Vietnam Pro (Google Fonts, SIL OFL 1.1). Hình vẽ bằng code.</li>
-        <li><b>Tiếng động và nhạc nền</b>: tổng hợp bằng code.</li>
+        <li><b>Tiếng động và nhạc nền</b>: tự soạn, tổng hợp bằng code.</li>
       </ul>
       <button class="btn btn-primary" id="btn-licenses-close" type="button">Đóng</button>
     </div>
@@ -170,6 +179,6 @@
   </div>
 </div>
 <noscript><p style="padding:24px;font-family:sans-serif;color:#fff">Cần bật JavaScript để chơi.</p></noscript>
-<script type="module" src="src/main.js?v=54e2da89"></script>
+<script type="module" src="src/main.js?v=bda44ecb"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Vẽ cảnh bằng Canvas 2D từ sprite đã nướng sẵn (xem assets.js).
 // Toạ độ thế giới: đơn vị u (khung thiết kế rộng 390u như keyframe), chiều cao = chiều cao màn / tỉ lệ.
-import { CONFIG } from '../config.js?v=54e2da89';
+import { CONFIG } from '../config.js?v=bda44ecb';
 
 const DEG = Math.PI / 180;
 
@@ -60,6 +60,9 @@ export class Renderer {
     this.clouds = Array.from({ length: 5 }, (_, i) => ({ x: i * 105 + R() * 40, y: 74 + (i * 37) % 78, s: 0.6 + (i % 3) * 0.28 }));
     this.birds = [0, 1, 2].map((i) => ({ x: 420 + i * 26, y: 128 + (i % 2) * 13 + i * 4, ph: i * 1.3 }));
     this.stars = Array.from({ length: 46 }, () => ({ x: R() * 390, y: R() * 185, r: 0.5 + R() * 1.1, ph: R() * 6 }));
+    this.lotus = [{ x: 60, dy: 92 }, { x: 300, dy: 138 }, { x: 520, dy: 76 }];
+    this.ducks = { x: 250, dy: 56 };
+    this.leap = { t: -3, x: 230 };
     this.bankX = { far: 0, near: 0 };
     this.fx = []; this.floats = []; this.banner = null;
     this.scene = 0; this.prevScene = 0; this.sceneT = 9; this.sky = new Map(); this.tinted = new Map();
@@ -197,6 +200,28 @@ export class Renderer {
     }
     if (this.floats.length) this.floats = this.floats.filter((f) => f.t < 1.05);
   }
+  // bầy vịt, sen, cá quẫy ở khoảng nước trước mặt
+  drawLife(dt, drift, t) {
+    const g = this.game, W = this.W, title = g.state === 'title', y0 = title ? Math.min(this.H * 0.6, this.H - 262) : g.laneY, low = title ? this.H : this.uiBottom - 26;
+    for (const l of this.lotus) {
+      l.x -= 42 * drift; if (l.x < -70) l.x += 660;
+      const y = title ? y0 - 120 + l.dy * 0.9 : y0 + l.dy; if (y < low && !(title && Math.abs(l.x - W / 2) < 95)) this.spr('fg_lotus', l.x, y + Math.sin(t * 1.6 + l.dy) * 1.6, 0.92);
+    }
+    const d = this.ducks; d.x -= 25 * drift; if (d.x < -150) d.x = W + 60;
+    const dy = y0 + d.dy;
+    if (!title && dy < low) for (let i = 0; i < 4; i++) {
+      const x = d.x + (i ? 24 + i * 25 : 0), b = Math.sin(t * 3.2 + i * 1.1);
+      const c = this.ctx; c.globalAlpha = 0.55; c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + 12, dy + 5); c.lineTo(x + 30, dy + 8 + b); c.stroke(); c.globalAlpha = 1;
+      this.spr(i ? 'duckling' : 'duck', x, dy + b * 1.1, 1, { flip: true, rot: b * 2.5 });
+    }
+    const f = this.leap; f.t += dt;
+    if (f.t > 6.5) { f.t = 0; f.x = 150 + Math.random() * 200; }
+    if (f.t >= 0 && f.t < 0.95 && !title && y0 + 92 < low) {
+      const k = f.t / 0.95, x = f.x - k * 62, y = y0 + 88 - Math.sin(k * Math.PI) * 54;
+      if (!f.s) { f.s = 1; this.fx.push({ kind: 'ring', x: f.x, y: y0 + 90, r: 8, t: 0, life: 0.6 }); }
+      this.spr('fish', x, y, 0.62, { flip: true, rot: -48 + k * 96 });
+    } else if (f.s) { f.s = 0; if (!title) this.splash(f.x - 62, y0 + 86, 6, 0.45); }
+  }
   drawRays() {
     const b = this.banner; if (!b) return;
     const c = this.ctx, a = b.t > 1.75 ? Math.max(0, 1 - (b.t - 1.75) / 0.35) : 1, s = b.t < 0.28 ? easeOutBack(b.t / 0.28) : 1, cx = this.W / 2, cy = 226;
@@ -243,7 +268,7 @@ export class Renderer {
     c.translate(x, y);
     if (rot) c.rotate(rot * DEG);
     c.scale(flip ? -s : s, s);
-    if (alpha !== 1) c.globalAlpha = alpha;
+    if (alpha !== 1) c.globalAlpha *= alpha;
     c.drawImage(b.canvas, -m.ox, -m.oy, m.w, m.h);
     c.restore();
     return true;
@@ -322,12 +347,13 @@ export class Renderer {
     this.drawHero(t);
     if (g.state === 'crash' || (g.state === 'over' && g.crash)) this.drawCrashFx();
 
+    this.drawLife(live ? dt : 0, drift, t);
     this.drawFx(live ? dt : 0);
 
     // tiền cảnh
     for (const f of this.fg) {
       f.x -= CONFIG.DRIFT_FG * drift; if (f.x < -120) f.x += 660;
-      this.spr(f.name, f.x, H - (g.state === 'title' ? 74 : f.fb) + Math.sin(t * 1.7 + f.x * 0.01) * 2, 1);
+      this.spr(f.name, f.x, H - (g.state === 'title' ? -90 : f.fb - 40) + Math.sin(t * 1.7 + f.x * 0.01) * 2, 1);
     }
     this.spr('fg_branch', 336, 40 + Math.sin(t * 0.9) * 2, 0.82, { rot: Math.sin(t * 0.8) * 2 });
 
@@ -347,6 +373,11 @@ export class Renderer {
     if (this.game.state === 'crash' || this.game.state === 'over') rot = 12;
     const ox = st.x, oy = st.y - water[1] * st.s + bob;
     this.wake(ox, st.y, CONFIG.STALL_W, t + st.phase, -1);
+    if (this.game.state !== 'crash' && this.game.state !== 'over') {    // bóng ghe lật dưới nước
+      c.save(); c.globalAlpha = 0.2; c.translate(ox + Math.sin(t * 3) * 1.2, st.y + 5); c.scale(-st.s, -st.s * 0.5); c.translate(0, -water[1]);
+      for (const n of [m.back, `${st.vendor}_${st.face}`, st.key]) { const b = n && a.get(n), v = n !== m.back && n !== st.key; if (b) c.drawImage(b.canvas, (v ? seat[0] : 0) - b.m.ox, (v ? seat[1] : 0) - b.m.oy, b.m.w, b.m.h); }
+      c.restore();
+    }
     c.save();
     c.translate(ox, oy); c.rotate(rot * DEG); c.scale(-st.s, st.s); // lật: mũi ghe quay về bên trái
     const draw = (name, x, y) => { const b = a.get(name); if (b) c.drawImage(b.canvas, x - b.m.ox, y - b.m.oy, b.m.w, b.m.h); };
@@ -369,16 +400,19 @@ export class Renderer {
     const name = this.heroSprite();
     const m = this.assets.meta(name);
     const water = (m && m.anchors && m.anchors.water) || [0, 12];
-    if (g.state === 'title') { h.x = this.W * 0.5; h.y = this.H * 0.8; h.s *= 1.75; }   // màn bắt đầu: ghe mình to, nằm dưới thẻ chữ
+    if (g.state === 'title') { h.x = this.W * 0.5; h.y = Math.min(this.H * 0.6, this.H - 262); h.s *= 1.7; }   // màn bắt đầu: ghe mình to, nằm dưới thẻ chữ
     let x = h.x, y = h.y, rot = Math.sin(t * 2.0) * 1.5 - 1, bob = Math.sin(t * 2.6) * 1.6;
     if (g.state === 'jumping' && g.jump) {
       const p = g.jumpPose();
       if (!g.jump.landed) { x += p.dx; y += p.dy; rot = p.rot; bob = 0; }
     }
     const air = g.state === 'jumping' && g.jump && !g.jump.landed;
-    if (!air) this.wake(x, h.y, CONFIG.HERO_WS[g.tier] * (g.state === 'title' ? 1.75 : 1), t, 1);
+    if (!air) this.wake(x, h.y, CONFIG.HERO_WS[g.tier] * (g.state === 'title' ? 1.7 : 1), t, 1);
     const crashed = g.crash && (g.state === 'crash' || g.state === 'over');
     if (crashed) { rot = -14; x -= 6; }
+    if (!air && !crashed) {
+      c0.save(); c0.globalAlpha = 0.2; c0.translate(x + Math.sin(t * 3 + 1) * 1.2, h.y + 5); c0.scale(1, -0.5); this.spr(name, 0, -water[1] * h.s, h.s); c0.restore();
+    }
     // nhún khi đáp nước
     let sq = 0; if (this.squash > 0) { this.squash -= 1 / 60; sq = Math.sin((1 - this.squash / 0.32) * Math.PI) * 0.13; }
     c0.save(); c0.translate(x, y - water[1] * h.s + bob); c0.scale(1 + sq, 1 - sq); this.spr(name, 0, sq * 40, h.s, { rot }); c0.restore();

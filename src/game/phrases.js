@@ -1,9 +1,9 @@
 // Chọn câu theo level + tách phần âm đổi (tô đỏ) giữa phiên âm và chính tả.
-import { CONFIG } from '../config.js?v=54e2da89';
+import { CONFIG } from '../config.js?v=bda44ecb';
 
-export function levelForPasses(passed) {
+export function levelForScore(score) {
   let lv = 1;
-  CONFIG.LEVEL_AT.forEach((at, i) => { if (passed >= at) lv = i + 1; });
+  CONFIG.LEVEL_SCORE.forEach((at, i) => { if (score >= at) lv = i + 1; });
   return lv;
 }
 
@@ -46,8 +46,8 @@ export class PhrasePicker {
     }
     return fresh;
   }
-  pick(passed) {
-    const lv = levelForPasses(passed);
+  pick(score) {
+    const lv = levelForScore(score);
     let want = lv;
     if (lv > 1 && this.rnd() < CONFIG.LOWER_LEVEL_CHANCE) want = lv - 1;   // thỉnh thoảng câu nhẹ hơn một mức cho đỡ ngộp
     let pool = [];

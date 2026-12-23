@@ -134,12 +134,27 @@ def egret():
     return P('M-15,2 Q-4,-6 9,-1 L17,-3 L10,2 Q-2,8 -15,2 Z', '#ffffff', 1.5) + L('M17,-3 l6,.6', 1.8, '#f0a92e')
 def wing(up): return P('M-3,0 Q-14,-18 -30,-17 Q-16,-9 5,1 Z' if up else 'M-3,0 Q-14,12 -26,14 Q-14,4 5,-1 Z', '#ffffff', 1.5)
 
+def duck(big=True):
+    c = '#ffffff' if big else '#ffd84a'
+    o = E(0, 3, 21, 4, '#0d5a66', 0).replace('fill="#0d5a66"', 'fill="#0d5a66" opacity=".28"')
+    o += P('M-20,-8 Q-14,2 0,2 Q14,2 14,-8 Q8,-14 0,-11 Q-10,-8 -20,-13 Z', lg(c, 1.1, .84, True), 2.4) + P('M-9,-7 Q0,-11 7,-6 Q0,1 -9,-7 Z', sh(c, .88), 1.6)
+    o += P('M9,-9 Q8,-20 14,-21 L18,-10 Z', c, 0) + C(14, -21, 7.4, c, 2.4) + P('M20,-22 Q28,-21 28,-18.6 Q23,-17 19.6,-18.6 Z', '#f58a2e', 1.8) + C(16.4, -22.6, 1.5, '#1b1718', 0) + E(12, -17.6, 2.4, 1.4, '#f7a8a0', 0)
+    return o + (P('M12,-28 q2,-6 5,-4 q-2,2 -1,5 Z', c, 1.6) if big else '')
+def lotus():
+    o = ''.join(E(x, y, rx, 6.5, lg(g), 2.4, r) for x, y, rx, g, r in ((-24, 2, 20, '#2f9c5a', -5), (22, 4, 23, '#3a9e5e', 4), (0, 8, 18, '#46b36c', 0)))
+    o += ''.join(L(f'M{x-9},{y} q9,-3.4 18,0', 1.2, '#a7e08f', .8) for x, y in ((-24, 2), (22, 4), (0, 8)))
+    def fl(x, y, k):
+        q = ''
+        for a, c in ((-62, '#f48fb1'), (62, '#f48fb1'), (-34, '#f8a9c4'), (34, '#f8a9c4'), (0, '#fcc6d8')): q += G(P('M0,0 Q-8,-11 0,-24 Q8,-11 0,0 Z', lg(c, 1.12, .9, True), 2), 0, 0, 1, a)
+        return L(f'M{x},{y} q-2,12 0,20', 3, '#2f7d48') + G(q + E(0, -2, 5, 2.6, '#ffd84a', 1.4), x, y, k)
+    return o + fl(6, -16, 1) + fl(-21, -8, .72)
 NEW = {}
 def main():
     X.SPR.clear()
     a, bx = near_bank(); X.add('bank_near', a, box=bx)
     a, bx = far_bank(); X.add('bank_far', a, box=bx)
     X.add('fg_hyacinth', hyacinth(), {}); X.add('fg_branch', branch(), {})
+    X.add('duck', duck(), {}); X.add('duckling', G(duck(False), 0, 0, .62), {}); X.add('fg_lotus', lotus(), {})
     X.add('egret_up', wing(True) + egret() + wing(True).replace('#ffffff', '#e8eef0'), {}); X.add('egret_dn', egret() + wing(False), {})
     FAR = [('trai-cay', 'girl', 'happy'), ('ca-phe', 'dude', 'laugh'), ('bun-rieu', 'oldman', 'grin'), ('rau', 'granny', 'happy')]
     for i, (k, v, ex) in enumerate(FAR): X.add(f'far_{i}', G(stall(k, VCOLS[i], VCOLS[(i + 3) % 7], person(v, ex)), 0, 0, .22, filt='b05'), {'water': [0, 2.6]})

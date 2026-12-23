@@ -97,3 +97,9 @@ Link chơi: https://lethienkhoi.github.io/cho-noi-mien-tay/ · Code: github.com/
 - Ghi nhận từng chữ (`PhraseTracker`): chữ đọc đúng thì khoá xanh, chữ sót gạch chân đỏ, đọc bù chữ đó là qua. Câu ≥7 chữ được máy nghe sót 1, ≥10 sót 2, ≥14 sót 3. Ghe hàng chờ thêm tối đa 2,4 s khi đang đọc.
 - Bộ nghe: chốt từng đoạn khi nghỉ 280 ms hoặc quá 3,6 s; đo bằng `dev/tools/asr_latency.cjs`.
 - Hình: cảnh nền mới (`dev/tools/scenery.py`), 6 cảnh giờ trong ngày theo cấp phương tiện (`SCENES`), băng rôn lên đời, bọt nước, bóng nước.
+
+## 2026-12-23 (lần 2) — trả giọng miền Tây, nhạc, màn mở đầu
+- Chữ hiện theo giọng: tr→ch, v→d, r→g (trừ trước i/e/ê: rẻ, riêu, rền), ươi→ư, uôi→ui, iêu→iu, về→dìa, vậy→dậy, không→hông. Tên riêng và ca dao giữ nguyên. Xem `giong()` trong build_phrases.py; câu mẫu ở `dev/data/cau/0-giong.txt`.
+- Mức khó theo ĐIỂM (`LEVEL_SCORE`): dưới 500 toàn câu 2–3 chữ, từ 500 dài dần.
+- Nhạc: `assets/audio/nhac/playlist.json`, phát lần lượt rồi lặp; đang chơi thì rất nhỏ (`MUSIC_RUN`). Hai bài hiện tại tự soạn (`dev/tools/make_music.py`). Hai bài TikTok Khôi gửi là bản thu của người khác nên không đưa vào repo công khai.
+- `version.json` + đoạn đầu index.html: có bản mới thì trang tự tải lại một lần; dữ liệu và hình cũng gắn ?v=.

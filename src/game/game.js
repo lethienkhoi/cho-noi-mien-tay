@@ -2,9 +2,9 @@
 // B5: bố cục chạy ngang kiểu game khủng long trong khung dọc — ghe mình cố định bên trái, ghe hàng chạy từ phải sang
 // trên cùng một làn nước. API giọng nói (B4): game.onPhraseMatched(roundId, { dialect: boolean }).
 // Sự kiện (game.addEventListener): state, round, matched, landed, tier, crash, over, pause, taunt.
-import { CONFIG } from '../config.js?v=54e2da89';
-import { PhrasePicker, roundTime, levelForPasses } from './phrases.js?v=54e2da89';
-import { loadBest, recordScore } from './storage.js?v=54e2da89';
+import { CONFIG } from '../config.js?v=bda44ecb';
+import { PhrasePicker, roundTime, levelForScore } from './phrases.js?v=bda44ecb';
+import { loadBest, recordScore } from './storage.js?v=bda44ecb';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (t) => Math.max(0, Math.min(1, t));
@@ -102,12 +102,12 @@ export class Game extends EventTarget {
 
   // ---------------------------------------------------------------- vòng câu
   newRound() {
-    const phrase = this.picker.pick(this.passed);
+    const phrase = this.picker.pick(this.score);
     let vendor;
     do { vendor = this.vendors[Math.floor(this.rnd() * this.vendors.length)]; } while (vendor === this.lastVendor && this.vendors.length > 1);
     this.lastVendor = vendor;
     const T = roundTime(phrase, this.passed);
-    this.round = { id: ++this.roundSeq, phrase, T, grace: CONFIG.TIME_GRACE, t: 0, level: levelForPasses(this.passed), hold: 0, partialK: 0, partialAt: -1, vendor };
+    this.round = { id: ++this.roundSeq, phrase, T, grace: CONFIG.TIME_GRACE, t: 0, level: levelForScore(this.score), hold: 0, partialK: 0, partialAt: -1, vendor };
     // B6: chọn trước câu chửi của ghe này (nhảy qua / đụng) để âm thanh nạp sẵn đúng 2 file giọng
     this.round.tauntPick = { jumpedOver: this.pickTauntIndex('jumpedOver'), crash: this.pickTauntIndex('crash') };
     const key = this.manifest.stallMap[phrase.stall] || 'stall_fruit';

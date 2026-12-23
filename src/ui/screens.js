@@ -1,6 +1,6 @@
 // Màn bắt đầu, bảng kết quả, lớp phủ (tạm dừng, xoay màn, đang tải, lỗi, micro/giọng nói).
-import { fmtScore } from './format.js?v=54e2da89';
-import { Fireworks } from './fireworks.js?v=54e2da89';
+import { fmtScore } from './format.js?v=bda44ecb';
+import { Fireworks } from './fireworks.js?v=bda44ecb';
 
 export class Screens {
   constructor(app) {

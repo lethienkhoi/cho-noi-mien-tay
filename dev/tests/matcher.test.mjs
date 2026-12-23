@@ -164,7 +164,7 @@ test('21. bộ chọn câu: 60 ván liền không lặp câu nào khi bộ bài 
   const seen = new Set();
   for (let g = 0; g < 60; g++) {                    // mỗi ván tạo bộ chọn mới = mở lại trang
     const pk = new PhrasePicker(LIVE.phrases);
-    for (let i = 0; i < 7; i++) { const p = pk.pick(i); assert.ok(!seen.has(p.id), 'lặp: ' + p.chinhTa); seen.add(p.id); }
+    for (let i = 0; i < 7; i++) { const p = pk.pick(i * 200); assert.ok(!seen.has(p.id), 'lặp: ' + p.chinhTa); seen.add(p.id); }
   }
   assert.equal(seen.size, 420);
 });
@@ -181,4 +181,10 @@ test('22. đọc tới đâu ghi nhận tới đó, chỉ đọc bù chữ còn 
   t = new PhraseTracker(LIVE.phrases.find((x) => x.chinhTa.startsWith('Chú Sáu ơi cho con ba tô')));
   t.update(w('chú sáu ơi cho con ba tô')); assert.equal(t.count, 7);
   for (const q of LIVE.phrases) assert.equal(new PhraseTracker(q).update(w(q.phienAm)).matched, true, q.phienAm);
+});
+
+test('23. vần miền Tây: mừi/mừ = mười, chúi = chuối, tíu = tiếu, chộn = trộn', () => {
+  for (const [ct, pa, h] of [['Chơi năm mười', 'Chơi năm mừ', 'chơi năm mừi'], ['Chơi năm mười', 'Chơi năm mừ', 'chơi năm mừ'], ['Chuối nướng', 'Chúi nướng', 'chúi nướng'], ['Bánh tráng trộn', 'Bánh cháng chộn', 'bánh tráng chộn']]) {
+    const r = matchPhrase(normalizeWords(h), { chinhTa: ct, phienAm: pa }); assert.equal(r.matched, true, h); assert.equal(r.dialect, true, h);
+  }
 });

@@ -58,16 +58,25 @@ export function southern(w) {
   r = w.normalize('NFD').replace(/\u0303/g, '\u0309').normalize('NFC');
   const on = onset(r);
   if (ON[on] && r.length > on.length) r = ON[on] + r.slice(on.length);
+  // ươi=ưi, uôi=ui, iêu=iu, ươu=u (mười/mừi, chuối/chúi, tiếu/tíu, rượu/rụ)
+  const d = r.normalize('NFD'), tone = (d.match(/[\u0300\u0301\u0309\u0323]/) || [''])[0];
+  let b = detone(r), b0 = b;
+  b = b.replace(/ươi$/, 'ưi').replace(/uôi$/, 'ui').replace(/iêu$/, 'iu').replace(/ươu$/, 'u');
+  if (b !== b0) r = b + tone;                 // chỉ để so, không cần đặt dấu đúng chỗ
+  else if (/(ưi|ui|iu|u)$/.test(b) && tone) r = b + tone;
   r = r.replace(/n$/, 'ng').replace(/t$/, 'c');
   if (foldCache.size > 4000) foldCache.clear();
   foldCache.set(w, r);
   return r;
 }
 // chữ nghe được mang rõ giọng miền Tây so với chính tả (đổi phụ âm đầu hoặc đuôi đúng chiều)
+const VOW = [[/ươi$/, /ưi$/], [/uôi$/, /ui$/], [/iêu$/, /iu$/], [/ươu$/, /u$/]];
 export function isSouthernForm(heard, ct) {
   if (heard === ct || southern(heard) !== southern(ct)) return false;
   const a = onset(ct), b = onset(heard);
   if (a !== b) return (ON[a] === b) || (a === 'v' && b === 'gi');
+  const dc = detone(ct), dh = detone(heard);
+  if (VOW.some(([x, y]) => x.test(dc) && y.test(dh) && !x.test(dh))) return true;
   return (/n$/.test(ct) && /ng$/.test(heard)) || (/t$/.test(ct) && /c$/.test(heard));
 }
 
