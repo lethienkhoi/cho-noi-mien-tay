@@ -18,7 +18,7 @@
     if (!phrase) return '';
     const out = [];
     const add = (h) => { if (h && out.indexOf(h) < 0) out.push(h); };
-    for (const t of [phrase.chinhTa, phrase.phienAm]) add(hotwordText(t));
+    add(hotwordText(phrase.phienAm || phrase.chinhTa));   // chỉ gợi ý chữ đang hiện: nhận giọng miền Tây tốt hơn (đo 2026-12-24)
     if (withWords) for (const t of [phrase.chinhTa, phrase.phienAm]) hotwordText(t).split(' ').forEach(add);
     return out.join('/');
   }

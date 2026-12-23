@@ -21,7 +21,7 @@ export const CONFIG = {
 
   // ---- level câu theo số ghe đã qua: qua >= mốc thì mở level kế (level 5 chưa có câu -> lấy level cao nhất có sẵn)
   // 2026-12-23 (Khôi): tính theo ĐIỂM. Dưới 500 điểm toàn câu ngắn 2–3 chữ, từ 500 câu bắt đầu dài ra.
-  LEVEL_SCORE: [0, 500, 1100, 1900, 2900],
+  LEVEL_SCORE: [0, 500, 1000, 1600, 2300],
   LOWER_LEVEL_CHANCE: 0.2,  // thỉnh thoảng lấy câu level thấp hơn cho đỡ ngộp
   AVOID_RECENT: 6,          // không ra câu na ná (chung từ 2 chữ) với N câu gần nhất
   SEEN_KEY: 'choNoiMienTay.seen.v1', // các câu đã gặp, nhớ giữa các ván
@@ -29,7 +29,7 @@ export const CONFIG = {
   // ---- điểm
   // 2026-11-18 Khôi: điểm theo đơn vị trăm. Lên đời và mức câu vẫn tính theo SỐ GHE qua, không theo điểm.
   SCORE_PASS: 100,          // qua ghe +100
-  SCORE_DIALECT_BONUS: 200, // thưởng "Chuẩn miền Tây" +200
+  SCORE_DIALECT_BONUS: 50,  // đọc đúng giọng miền Tây +50 (2026-12-24, Khôi; trước là +200)
   PASSES_PER_TIER: 5,       // cứ 5 câu lên đời phương tiện
   MAX_TIER: 5,
 

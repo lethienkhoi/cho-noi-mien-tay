@@ -1,17 +1,17 @@
 // Khởi động game: nạp dữ liệu + sprite, nối Game <-> Renderer <-> UI, vòng lặp requestAnimationFrame.
 // Mọi đường dẫn đều tương đối để chạy được trong thư mục con của GitHub Pages.
-import { CONFIG } from './config.js?v=9e983217';
-import { Assets } from './game/assets.js?v=9e983217';
-import { Game } from './game/game.js?v=9e983217';
-import { Renderer } from './game/renderer.js?v=9e983217';
-import { Hud } from './ui/hud.js?v=9e983217';
-import { Panel } from './ui/panel.js?v=9e983217';
-import { Screens } from './ui/screens.js?v=9e983217';
-import { SpeechInput, speechSupport } from './speech/recognizer.js?v=9e983217';
-import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=9e983217';
-import { VoiceControl } from './speech/voice.js?v=9e983217';
-import { sfx } from './game/sfx.js?v=9e983217';
-import { SoundButton } from './ui/sound-button.js?v=9e983217';
+import { CONFIG } from './config.js?v=ad597e5c';
+import { Assets } from './game/assets.js?v=ad597e5c';
+import { Game } from './game/game.js?v=ad597e5c';
+import { Renderer } from './game/renderer.js?v=ad597e5c';
+import { Hud } from './ui/hud.js?v=ad597e5c';
+import { Panel } from './ui/panel.js?v=ad597e5c';
+import { Screens } from './ui/screens.js?v=ad597e5c';
+import { SpeechInput, speechSupport } from './speech/recognizer.js?v=ad597e5c';
+import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=ad597e5c';
+import { VoiceControl } from './speech/voice.js?v=ad597e5c';
+import { sfx } from './game/sfx.js?v=ad597e5c';
+import { SoundButton } from './ui/sound-button.js?v=ad597e5c';
 
 const VER = new URL(import.meta.url).search;          // ?v=… : dữ liệu, hình cùng phiên bản với code
 const app = document.getElementById('app');
@@ -54,7 +54,7 @@ const ASR_PARAM = new URLSearchParams(location.search).get('asr') || '';
 const ASR_MAX_RTF = parseFloat(new URLSearchParams(location.search).get('asrmaxrtf')) || 1.5;
 const localSup = localAsrSupport();
 const localAsr = ASR_PARAM !== 'webspeech' && (localSup.ok || ASR_PARAM === 'local')
-  ? new LocalSpeechInput({ opts: { method: 'modified_beam_search', hotwordsScore: 2.0 } }) : null;
+  ? new LocalSpeechInput({ opts: { method: 'modified_beam_search', hotwordsScore: 3.5 } }) : null;
 const IN_APP = speechSupport().inApp;               // Instagram, Zalo…: micro thường bị chặn, khỏi tải bộ nghe ~87 MB cho tới khi bấm "Vẫn thử"
 if (localAsr && localSup.ok && !IN_APP) localAsr.load();       // tải ngay, song song với hình và lúc người chơi đọc hướng dẫn
 
@@ -128,7 +128,7 @@ async function boot() {
       if (!roasts) return '';
       let key = 'newBest', list = newRecord ? roasts.newBest : null;
       if (!Array.isArray(list) || !list.length) {
-        const br = (roasts.brackets || []).find((x) => score >= x.min && score <= x.max);
+        const br = (roasts.brackets || []).filter((x) => score >= x.min).pop();
         list = br && br.lines; key = br ? 'b' + br.min : '';
       }
       list = (Array.isArray(list) ? list : []).filter((x) => typeof x === 'string' && x.trim());

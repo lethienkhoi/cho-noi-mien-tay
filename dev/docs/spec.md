@@ -108,3 +108,6 @@ Link chơi: https://lethienkhoi.github.io/cho-noi-mien-tay/ · Code: github.com/
 - Màn mở đầu: nhạc tự soạn (`title` trong playlist.json), bắt đầu từ cú chạm đầu tiên; bấm Bắt đầu thì chuyển sang `tracks`. Khôi không muốn nhúng TikTok. Muốn đổi thành bài khác cần file nhạc có quyền dùng.
 - Trong app (Instagram, Zalo…): nút chính là Mở bằng Chrome, chưa tải bộ nghe cho tới khi bấm "Vẫn thử ở đây".
 - Hình: nạp 6 cái một lúc, tự thử lại 4 lần, thiếu vài hình thì tải ngầm, không chặn màn.
+- (tối) Điểm: qua ghe +100, đọc đúng giọng miền Tây +50 (trước +200). Mốc mức khó 0/500/1000/1600/2300.
+- Câu còn bình thường được thêm 1–2 từ miền Tây bằng `dev/tools/them_giong.py` ("Cho tui xoài cát", "Ai bánh tét hông"); ca dao, tục ngữ giữ nguyên. Mức 1 giờ là ≤ 4 chữ. bưởi→bửi, tươi→tưi, chỉ "ười"→"ừ".
+- Bộ chấm: `soundSim()` so theo âm (phụ âm, vần, đuôi, dấu), tiếng đuôi nhẹ (nghen, nè, hông…) thiếu vẫn qua, câu ≥ 5 chữ được sót 1. Gợi ý cho máy nghe chỉ dùng chữ đang hiện, điểm gợi ý 3,5.

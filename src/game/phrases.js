@@ -1,5 +1,5 @@
 // Chọn câu theo level + tách phần âm đổi (tô đỏ) giữa phiên âm và chính tả.
-import { CONFIG } from '../config.js?v=9e983217';
+import { CONFIG } from '../config.js?v=ad597e5c';
 
 export function levelForScore(score) {
   let lv = 1;

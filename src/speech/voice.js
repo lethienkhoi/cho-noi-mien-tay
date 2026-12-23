@@ -1,6 +1,6 @@
 // Nối bộ nhận giọng với vòng chơi: mỗi câu mới đặt con trỏ transcript, chấm trên kết quả tạm thời,
 // khớp là gọi game.onPhraseMatched(roundId, {dialect}) ngay (không chờ kết quả cuối).
-import { TranscriptCursor, PhraseTracker, matchPhrase } from './matcher.js?v=9e983217';
+import { TranscriptCursor, PhraseTracker, matchPhrase } from './matcher.js?v=ad597e5c';
 
 export class VoiceControl {
   constructor({ game, speech, panel }) {

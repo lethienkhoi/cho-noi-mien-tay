@@ -88,7 +88,7 @@ test('12. đảo thứ tự hai chữ → không qua', () => {
 
 test('12b. sai một chữ trong câu dài → không qua', () => {
   assert.equal(m('nước mía rẻ rề', 5).matched, true);
-  assert.equal(m('nước miếng rẻ rề', 5).matched, false);
+  assert.equal(m('nước cam rẻ rề', 5).matched, false);
 });
 
 test('13. dialect chỉ khi chữ nghe gần dạng phiên âm hơn', () => {
@@ -155,7 +155,7 @@ test('20. đọc giọng miền Tây ở câu ghi đúng chính tả vẫn qua v
   const p = { chinhTa: 'Rau muống xào tỏi ăn hết', phienAm: 'Rau muống xào tỏi ăn hết' };
   const r = matchPhrase(normalizeWords('gau muống xào tỏi ăng hếc'), p);
   assert.equal(r.matched, true); assert.equal(r.dialect, true);
-  assert.equal(matchPhrase(normalizeWords('lấy muống xào tỏi ăn hết'), p).matched, false);
+  assert.equal(matchPhrase(normalizeWords('bông muống xào tỏi ăn hết'), p).matched, false);
 });
 
 test('21. bộ chọn câu: 60 ván liền không lặp câu nào khi bộ bài còn', async () => {
@@ -187,4 +187,12 @@ test('23. vần miền Tây: mừi/mừ = mười, chúi = chuối, tíu = tiế
   for (const [ct, pa, h] of [['Chơi năm mười', 'Chơi năm mừ', 'chơi năm mừi'], ['Chơi năm mười', 'Chơi năm mừ', 'chơi năm mừ'], ['Chuối nướng', 'Chúi nướng', 'chúi nướng'], ['Bánh tráng trộn', 'Bánh cháng chộn', 'bánh tráng chộn']]) {
     const r = matchPhrase(normalizeWords(h), { chinhTa: ct, phienAm: pa }); assert.equal(r.matched, true, h); assert.equal(r.dialect, true, h);
   }
+});
+
+test('24. nghe chệch âm gần, nuốt tiếng đuôi vẫn qua; đọc sai món thì rớt', () => {
+  const go = (pa, ct, h) => new PhraseTracker({ chinhTa: ct, phienAm: pa }).update(normalizeWords(h)).matched;
+  assert.equal(go('Mua cá hú dìa', 'Mua cá hú về', 'mua cá hú rìa'), true);
+  assert.equal(go('Bánh dừa nướng nghen', 'Bánh dừa nướng nghen', 'bánh dừa nướng'), true);
+  assert.equal(go('Ai bánh pía hông', 'Ai bánh pía không', 'ai bánh tía hùng'), true);
+  for (const [a, b, h] of [['Con cá gô bỏ dô gổ', 'Con cá rô bỏ vô rổ', 'con cá lóc bỏ trong nồi'], ['Dô ăn bánh bò', 'Vô ăn bánh bò', 'vô ăn bánh xèo'], ['Cà phê đá nè', 'Cà phê đá nè', 'cà phê sữa nè'], ['Lẩu cá linh nghen', 'Lẩu cá linh nghen', 'lẩu cua đồng nghen']]) assert.equal(go(a, b, h), false, h);
 });

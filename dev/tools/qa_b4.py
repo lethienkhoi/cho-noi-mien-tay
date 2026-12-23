@@ -139,11 +139,11 @@ def run_main(b):
     say(pg, p1['pa'])
     pg.wait_for_function('game.state === "jumping"', timeout=2000)
     m = ev(pg, '__matched[0]')
-    ok(m and m['id'] == p1['id'] and m['dialect'] is True and m['gained'] == 300, f'đọc phiên âm (chưa final) → qua ghe, chuẩn miền Tây +300 ({m})')
+    ok(m and m['id'] == p1['id'] and m['dialect'] is True and m['gained'] == 150, f'đọc phiên âm (chưa final) → qua ghe, chuẩn miền Tây +300 ({m})')
     pg.wait_for_function('game.jump && game.jump.t > .4', timeout=3000)
     ev(pg, 'game.frozen = true'); pg.wait_for_timeout(80)
     pg.screenshot(path=f'{QA}/b4_3_passed.png')
-    ok(ev(pg, 'document.querySelector("#chips").textContent').find('Chuẩn miền Tây') >= 0, 'khung chữ hiện "Chuẩn miền Tây"')
+    ok(ev(pg, 'document.querySelector("#chips").textContent').find('Đúng giọng miền Tây') >= 0, 'khung chữ hiện "Đúng giọng miền Tây"')
     ev(pg, 'game.frozen = false')
     say(pg, p1['pa'], True)  # máy chốt final câu cũ khi đang nhảy
     pg.wait_for_function(f'game.state === "playing" && game.round.id > {p1["id"]}', timeout=8000)
@@ -204,7 +204,7 @@ def run_main(b):
     ok(not ev(pg, '__srRunning()'), 'đụng ghe → tắt micro')
     wait_state(pg, 'over', 5000); pg.wait_for_timeout(300)
     pg.screenshot(path=f'{QA}/b4_5_result.png')
-    ok(ev(pg, 'game.score') == 300 + 100 + 100, f'điểm = 300 + 100 + 100 (thang trăm 2026-11-18) (score={ev(pg, "game.score")})')
+    ok(ev(pg, 'game.score') == 150 + 100 + 100, f'điểm = 300 + 100 + 100 (thang trăm 2026-11-18) (score={ev(pg, "game.score")})')
     # chơi lại: mở micro lại
     starts0 = ev(pg, '__sr.starts')
     pg.click('#btn-again'); wait_state(pg, 'playing')

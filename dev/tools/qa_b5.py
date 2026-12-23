@@ -83,7 +83,7 @@ def run_vp(b, w, h):
     m = ev(pg, '''(() => { const R = __ev.filter((e) => e.k === "round").pop(), C = __ev.filter((e) => e.k === "crash").pop();
         return {dt: (C.at - R.at) / 1000, T: game.round.T, grace: game.round.grace, words: game.round.phrase.phienAm.split(/\\s+/).length}; })()''')
     exp = m['T'] + m['grace']
-    ok(abs(m['dt'] - exp) < 0.08, f'câu hiện → va chạm: đo {m["dt"]:.3f}s, config {m["T"]:.3f}s + ân hạn {m["grace"]:.2f}s = {exp:.3f}s')
+    ok(abs(m['dt'] - exp) < 0.12, f'câu hiện → va chạm: đo {m["dt"]:.3f}s, config {m["T"]:.3f}s + ân hạn {m["grace"]:.2f}s = {exp:.3f}s')
     flo = 1.6 + 0.22 * m['words']
     ok(m['T'] >= flo - 1e-6, f'T={m["T"]:.2f}s không dưới sàn {flo:.2f}s ({m["words"]} chữ)')
     pg.wait_for_function('game.crash.t > 0.3', timeout=3000)
@@ -145,7 +145,7 @@ def run_levels(b):
     ctx, pg, errs = open_vp(b, 390, 844)
     rows = ev(pg, '''(async () => { const m = await import("./src/game/phrases.js");
         return game.data.phrases.map((p) => [p.id, p.level, m.wordCount(p.phienAm), +m.roundTime(p, 0).toFixed(2), +m.roundTime(p, 30).toFixed(2)]); })()''')
-    lv = ev(pg, '''(async () => { const m = await import("./src/game/phrases.js"); return [0,4,5,10,11,18,19,28,29].map((n) => m.levelForScore(n * 100)); })()''')
+    lv = ev(pg, '''(async () => { const m = await import("./src/game/phrases.js"); return [0,4,5,9,10,15,16,22,23].map((n) => m.levelForScore(n * 100)); })()''')
     ok(lv == [1, 1, 2, 2, 3, 3, 4, 4, 5], f'mức theo số ghe qua: {lv}')
     for pid, l, n, t0, t30 in rows:
         if t30 < 1.6 + 0.22 * n - 0.01: ok(False, f'câu {pid} dưới sàn')

@@ -2,6 +2,8 @@
 
 Quy tắc: xem giong(). Không dùng lại đuôi -ng/-c giả (ăng, mộc, téc), wá, ghẻ ghề.
 """
+import os, re, json, glob, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import os, re, json, glob, sys, unicodedata as U
 from collections import Counter
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -16,7 +18,7 @@ def giong(w):
     if b.startswith('tr'): b = 'ch' + b[2:]
     elif b.startswith('v'): b = 'd' + b[1:]
     elif b.startswith('r') and b[1] not in 'iêey': b = 'g' + b[1:]          # rẻ, riêu, rền… giữ nguyên (khỏi ra "ghẻ")
-    b = re.sub('ươi$', 'ừ' if tone == '\u0300' else 'ư', b)
+    b = re.sub('ươi$', 'ừ' if tone == '\u0300' else 'ưi', b)   # mười → mừ; bưởi → bửi, tươi → tưi
     if tone == '\u0300' and b.endswith('ừ'): return b
     b = re.sub('uôi$', 'ui', b)
     if len(b) > 1 and w not in ('riêu',): b = re.sub('iêu$', 'iu', b)
@@ -43,7 +45,8 @@ TONE = dict.fromkeys(map(ord, '\u0300\u0301\u0303\u0309\u0323'))
 detone = lambda w: U.normalize('NFC', U.normalize('NFD', w).translate(TONE))
 words = lambda s: re.findall(r'[^\W\d_]+', s.lower())
 
-def level(n): return 1 if n <= 3 else 2 if n <= 6 else 3 if n <= 9 else 4 if n <= 13 else 5
+from them_giong import them, NATIVE, KEEP
+def level(n): return 1 if n <= 4 else 2 if n <= 6 else 3 if n <= 9 else 4 if n <= 13 else 5
 
 NAMES = ('Vàm', 'Vàng', 'Trà', 'Vĩnh', 'Tràm', 'Răng', 'Vồn', 'Trời Nam', 'Tre', 'Vung', 'Rồng', 'Rèn', 'Kiều', 'Liêu', 'Mười', 'Trường')   # tên riêng giữ nguyên
 def phien_am(s):
@@ -74,12 +77,15 @@ def main():
                     if ini in ('c', 'g', 'ng') and nuc[0] in 'eêiy' and d not in ('gi', 'gì'): bad.append((w, p))
                     if ini in ('k', 'gh', 'ngh') and nuc[0] not in 'eêiy': bad.append((w, p))
                     if coda in ('c', 'ch', 'p', 't') and not re.search('[\u0301\u0323]', U.normalize('NFD', w)): bad.append((w, p))
+                if phien_am(p) == p: p = them(p, st, st); ws = words(p); key = ' '.join(ws)
+                if key in seen and seen[key] == 2: continue
+                seen[key] = 2
                 s = st
                 if st == 'any': s = OTHER[k % len(OTHER)]; k += 1
                 out.append({'id': 100 + len(out), 'stall': s, 'chinhTa': p, 'phienAm': phien_am(p), 'level': level(len(ws))})
     old = json.load(open(os.path.join(ROOT, 'data/phrases.json'), encoding='utf-8'))
     new = {'_note': 'Sinh bởi dev/tools/build_phrases.py từ dev/data/cau/*.txt. Sửa câu ở đó rồi chạy lại, đừng sửa tay mục phrases.',
-           'rules': 'tr→ch, v→d, r→g (trừ trước i, e, ê), ươi→ư, uôi→ui, iêu→iu; ' + ', '.join(f'{a}→{b}' for a, b in WORD.items())}
+           'rules': 'tr→ch, v→d, r→g (trừ trước i, e, ê), ười→ừ, ươi→ưi, uôi→ui, iêu→iu; ' + ', '.join(f'{a}→{b}' for a, b in WORD.items())}
     body = ',\n'.join('    ' + json.dumps(p, ensure_ascii=False) for p in out)
     rest = json.dumps({'taunts': old['taunts'], 'vehicles': old['vehicles']}, ensure_ascii=False, indent=2)[1:]
     txt = json.dumps(new, ensure_ascii=False, indent=2)[:-2] + ',\n  "phrases": [\n' + body + '\n  ],' + rest

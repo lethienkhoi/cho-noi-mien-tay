@@ -14,6 +14,8 @@
 
 export const PASS_AVG = 0.8;
 // câu 2–3 chữ: máy nghe ít ngữ cảnh nên hay lệch, nới tay hơn (lệch một chữ gần đúng vẫn qua)
+export let SIM_HI = 0.76, SIM_LO = 0.6, TRACK_AVG = 0.6;
+export const setSim = (h, l, a) => { SIM_HI = h; SIM_LO = l; TRACK_AVG = a; };          // chỉ dùng khi đo
 export const passAvg = (n) => (n <= 3 ? 0.7 : PASS_AVG);
 
 const DIGITS = { 0: 'không', 1: 'một', 2: 'hai', 3: 'ba', 4: 'bốn', 5: 'năm', 6: 'sáu', 7: 'bảy', 8: 'tám', 9: 'chín', 10: 'mười' };
@@ -80,6 +82,30 @@ export function isSouthernForm(heard, ct) {
   return (/n$/.test(ct) && /ng$/.test(heard)) || (/t$/.test(ct) && /c$/.test(heard));
 }
 
+// ---- độ giống về ÂM (2026-12-24): máy hay nghe chệch phụ âm gần nhau (gau → khau, dìa → rìa), vần gần nhau, lệch dấu.
+// So từng phần của âm tiết: phụ âm đầu 0,3 · nguyên âm 0,4 · đuôi 0,15 · dấu 0,15. Trả 0..1.
+const G_ON = [['c', 'k', 'q', 'kh', 'g', 'h', 'w'], ['d', 'g', 'gi', 'nh', 'l'], ['ch', 'x', 'th', 't'], ['b', 'm', 'p', 'ph'], ['đ', 't', 'n', 'l'], ['n', 'l', 'nh', 'ng'], ['h', 'th', 'ph', '']];
+const G_NU = [['a', 'ă', 'â', 'e', 'ai', 'ay', 'ây', 'au', 'ao', 'âu', 'eo'], ['o', 'ô', 'ơ', 'oi', 'ôi', 'ơi', 'uô', 'ươ'], ['u', 'ư', 'ô', 'o', 'ui', 'ưi', 'uô', 'ươ', 'ưu', 'iu'], ['i', 'ê', 'e', 'iê', 'ia', 'y', 'iu', 'yê', 'êu']];
+const near = (G, a, b) => G.some((g) => g.includes(a) && g.includes(b));
+const partCache = new Map();
+function parts(w) {
+  let p = partCache.get(w); if (p) return p;
+  const f = southern(w), tone = (f.normalize('NFD').match(/[\u0300\u0301\u0309\u0323]/) || [''])[0], b = detone(f);
+  const on = onset(b), rest = b.slice(on.length), m = rest.match(/^(.*?)(ng|nh|ch|c|m|n|p|t)?$/);
+  p = { on, nu: m[1], co: m[2] || '', tone };
+  if (partCache.size > 4000) partCache.clear();
+  partCache.set(w, p); return p;
+}
+export function soundSim(h, t) {
+  const a = parts(h), b = parts(t);
+  if (!a.nu || !b.nu) return 0;
+  const on = a.on === b.on ? 1 : near(G_ON, a.on, b.on) ? 0.6 : 0;
+  const nu = a.nu === b.nu ? 1 : near(G_NU, a.nu, b.nu) ? 0.55 : 0;
+  const nas = (c) => ['ng', 'nh', 'n', 'm'].includes(c), st = (c) => ['c', 'ch', 't', 'p'].includes(c);
+  const co = a.co === b.co ? 1 : (nas(a.co) && nas(b.co)) || (st(a.co) && st(b.co)) ? 0.7 : 0.25;
+  return 0.3 * on + 0.4 * nu + 0.15 * co + 0.15 * (a.tone === b.tone ? 1 : 0.4);
+}
+
 // Điểm của một chữ nghe được so với chữ đích (xem bảng ở đầu file).
 export function wordScore(heard, target) {
   if (heard === target) return 1;
@@ -90,7 +116,8 @@ export function wordScore(heard, target) {
   // máy nghe lộn phụ âm đầu nhưng vần và dấu y nguyên (gỏi → hỏi)
   const rh = southern(heard).slice(onset(southern(heard)).length), rt = southern(target).slice(onset(southern(target)).length);
   if (rt.length >= 2 && rh === rt) return 0.5;
-  return 0;
+  const v = soundSim(heard, target);
+  return v >= SIM_HI ? 0.6 : v >= SIM_LO ? 0.5 : 0;
 }
 // giữ tên cũ cho chỗ khác dùng: 0 = trùng, Infinity = không tính được
 export function wordDistance(heard, target) { return heard === target ? 0 : Infinity; }
@@ -216,12 +243,20 @@ export function matchProgress(words, phrase) {
 
 // ---------------------------------------------------------------- ghi nhận từng chữ (2026-12-23, theo Khôi)
 // Đọc tới đâu ghi nhận tới đó: chữ nào đã đọc đúng thì khoá luôn cho tới hết câu; còn thiếu chữ nào chỉ cần đọc bù chữ đó.
+// từ vốn của miền Tây: câu không có chữ đổi âm thì đọc rõ mấy từ này cũng được thưởng
+const NATIVE = new Set('nghen hen nè hổng hông hôn tui chèn mèn dữ ghê bển trển trỏng ngoải ổng bả đét dìa dô'.split(' ').map((w) => canon(w.normalize('NFC'))));
+
+// tiếng đuôi nhẹ, máy hay nuốt mất: thiếu cũng cho qua (có thì được tính thưởng)
+const SOFT = new Set('nghen nè hen hông không ghê dữ đi nha'.split(' ').map((w) => canon(w.normalize('NFC'))));
+
 export class PhraseTracker {
   constructor(phrase) {
     let ct = normalizeWords(phrase.chinhTa), pa = normalizeWords(phrase.phienAm);
     if (pa.length !== ct.length) ct = pa;
     this.ct = ct; this.pa = pa; this.n = ct.length;
     this.score = new Array(this.n).fill(0); this.dialect = false;
+    this.soft = this.ct.map((w, i) => i === this.n - 1 && this.n >= 3 && (SOFT.has(w) || SOFT.has(this.pa[i])));
+    this.plain = this.ct.every((w, i) => w === this.pa[i]);
   }
   s(h, i) { return Math.max(wordScore(h, this.ct[i]), wordScore(h, this.pa[i])); }
   // gióng các chữ nghe được (hs) với các vị trí đích (ts), đúng thứ tự, tổng điểm cao nhất; hoà thì lấy vị trí sớm hơn
@@ -248,7 +283,7 @@ export class PhraseTracker {
       const uh = new Set(), ut = new Set();
       for (const [h, t, v] of hit) {
         uh.add(h); ut.add(t); if (v > this.score[t]) this.score[t] = v;
-        if ((this.ct[t] !== this.pa[t] && words[h] === this.pa[t]) || isSouthernForm(words[h], this.ct[t])) this.dialect = true;
+        if ((this.ct[t] !== this.pa[t] && words[h] === this.pa[t]) || isSouthernForm(words[h], this.ct[t]) || (this.plain && v === 1 && NATIVE.has(this.ct[t]))) this.dialect = true;
       }
       hs = hs.filter((x) => !uh.has(x)); ts = ts.filter((x) => !ut.has(x) && !this.score[x]);
       min = 0.75;                                   // chữ đọc bù phải rõ hơn, kẻo tiếng ồn lấp bừa
@@ -258,9 +293,13 @@ export class PhraseTracker {
   get got() { return this.score.map((v) => v > 0); }
   get count() { return this.score.reduce((k, v) => k + (v > 0 ? 1 : 0), 0); }
   get matched() {
-    const k = this.count; if (!this.n || this.n - k > MAX_MISS(this.n)) return false;
-    if (this.n > 1 && !this.score[this.n - 1] && !this.score[this.n - 2]) return false;     // chưa đọc tới cuối câu
-    return this.score.reduce((a, b) => a + b, 0) / k >= passAvg(this.n);
+    let n = 0, k = 0, sum = 0, last = -1;                       // bỏ qua tiếng đuôi nhẹ chưa nghe được
+    for (let i = 0; i < this.n; i++) { if (this.soft[i] && !this.score[i]) continue; n++; last = i; if (this.score[i]) { k++; sum += this.score[i]; } }
+    if (!n || !k) return false;
+    const avg = sum / k, miss = n - k;
+    if (miss > Math.max(MAX_MISS(n), n >= 5 ? 1 : 0)) return false;
+    if (n > 1 && !this.score[last] && !this.score[last - 1]) return false;     // chưa đọc tới cuối câu
+    return avg >= TRACK_AVG;
   }
   // các cụm còn thiếu (gợi ý cho máy nghe)
   missing() {
