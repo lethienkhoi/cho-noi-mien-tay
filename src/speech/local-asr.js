@@ -42,7 +42,10 @@ export class LocalSpeechInput extends EventTarget {
   }
 
   get active() { return this.state === 'starting' || this.state === 'running'; }
-  emit(type, detail = {}) { this.dispatchEvent(new CustomEvent(type, { detail })); }
+  emit(type, detail = {}) { if (type.startsWith('load-')) this.lastLoad = { type, detail }; this.dispatchEvent(new CustomEvent(type, { detail })); }
+
+  // trang gắn bộ nghe sự kiện sau khi việc tải đã xong / đã lỗi: phát lại tin cuối
+  replayLoad() { const l = this.lastLoad; if (l) this.dispatchEvent(new CustomEvent(l.type, { detail: l.detail })); }
 
   // ---------------------------------------------------------------- tải mô hình
   async load() {
@@ -60,7 +63,7 @@ export class LocalSpeechInput extends EventTarget {
     }
     if (!this.worker) {
       try {
-        this.worker = new Worker(new URL('asr-worker.js?v=a257071f', HERE));
+        this.worker = new Worker(new URL('asr-worker.js?v=9e983217', HERE));
       } catch (e) {
         this.loadState = 'error';
         this.emit('load-error', { code: 'init', message: String(e.message || e) });
@@ -142,7 +145,7 @@ export class LocalSpeechInput extends EventTarget {
     const constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } };
     navigator.mediaDevices.getUserMedia(constraints).then(async (stream) => {
       if (!this.want) { stream.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {}); this.state = 'idle'; return; }
-      await ctx.audioWorklet.addModule(new URL('mic-worklet.js?v=a257071f', HERE));
+      await ctx.audioWorklet.addModule(new URL('mic-worklet.js?v=9e983217', HERE));
       const src = ctx.createMediaStreamSource(stream);
       const node = new AudioWorkletNode(ctx, 'cho-noi-mic', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' });
       node.port.onmessage = (e) => this.onAudio(e.data);

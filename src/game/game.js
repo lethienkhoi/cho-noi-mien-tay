@@ -2,9 +2,9 @@
 // B5: bố cục chạy ngang kiểu game khủng long trong khung dọc — ghe mình cố định bên trái, ghe hàng chạy từ phải sang
 // trên cùng một làn nước. API giọng nói (B4): game.onPhraseMatched(roundId, { dialect: boolean }).
 // Sự kiện (game.addEventListener): state, round, matched, landed, tier, crash, over, pause, taunt.
-import { CONFIG } from '../config.js?v=a257071f';
-import { PhrasePicker, roundTime, levelForScore } from './phrases.js?v=a257071f';
-import { loadBest, recordScore } from './storage.js?v=a257071f';
+import { CONFIG } from '../config.js?v=9e983217';
+import { PhrasePicker, roundTime, levelForScore } from './phrases.js?v=9e983217';
+import { loadBest, recordScore } from './storage.js?v=9e983217';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (t) => Math.max(0, Math.min(1, t));

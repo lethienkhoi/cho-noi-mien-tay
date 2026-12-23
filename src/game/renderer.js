@@ -1,6 +1,6 @@
 // Vẽ cảnh bằng Canvas 2D từ sprite đã nướng sẵn (xem assets.js).
 // Toạ độ thế giới: đơn vị u (khung thiết kế rộng 390u như keyframe), chiều cao = chiều cao màn / tỉ lệ.
-import { CONFIG } from '../config.js?v=a257071f';
+import { CONFIG } from '../config.js?v=9e983217';
 
 const DEG = Math.PI / 180;
 
@@ -201,8 +201,9 @@ export class Renderer {
     if (this.floats.length) this.floats = this.floats.filter((f) => f.t < 1.05);
   }
   // bầy vịt, sen, cá quẫy ở khoảng nước trước mặt
+  get titleY() { return Math.min(this.H * 0.6, (this.titleFloor || this.H - 232) - 30); }
   drawLife(dt, drift, t) {
-    const g = this.game, W = this.W, title = g.state === 'title', y0 = title ? Math.min(this.H * 0.6, this.H - 262) : g.laneY, low = title ? this.H : this.uiBottom - 26;
+    const g = this.game, W = this.W, title = g.state === 'title', y0 = title ? this.titleY : g.laneY, low = title ? this.H : this.uiBottom - 26;
     for (const l of this.lotus) {
       l.x -= 42 * drift; if (l.x < -70) l.x += 660;
       const y = title ? y0 - 120 + l.dy * 0.9 : y0 + l.dy; if (y < low && !(title && Math.abs(l.x - W / 2) < 95)) this.spr('fg_lotus', l.x, y + Math.sin(t * 1.6 + l.dy) * 1.6, 0.92);
@@ -400,7 +401,7 @@ export class Renderer {
     const name = this.heroSprite();
     const m = this.assets.meta(name);
     const water = (m && m.anchors && m.anchors.water) || [0, 12];
-    if (g.state === 'title') { h.x = this.W * (this.titleShift ? 0.36 : 0.5); h.y = Math.min(this.H * 0.6, this.H - 262); h.s *= 1.7; }   // màn bắt đầu: ghe mình to, nằm dưới thẻ chữ
+    if (g.state === 'title') { h.x = this.W * 0.5; h.y = this.titleY; h.s *= 1.7; }   // màn bắt đầu: ghe mình to, nằm dưới thẻ chữ
     let x = h.x, y = h.y, rot = Math.sin(t * 2.0) * 1.5 - 1, bob = Math.sin(t * 2.6) * 1.6;
     if (g.state === 'jumping' && g.jump) {
       const p = g.jumpPose();

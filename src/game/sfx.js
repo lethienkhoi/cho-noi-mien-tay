@@ -114,7 +114,7 @@ class Sound {
   }
 
   // ---- nhạc nền
-  // hai cảnh nhạc: 'title' (màn mở đầu) và 'game' (danh sách tracks, lặp lại). setHold: im khi bài TikTok đang phát.
+  // hai cảnh nhạc: 'title' (màn mở đầu) và 'game' (danh sách tracks, lặp lại). setHold: tạm im nhạc.
   setScene(sc) { if (sc === this.scene) return; this.scene = sc; this.restartMusic(); }
   setHold(on) { if (this.hold === on) return; this.hold = on; if (!on) this.ensureMusic(); this.updateMusic(); }
   ensureMusic() {

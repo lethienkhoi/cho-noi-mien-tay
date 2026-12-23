@@ -105,6 +105,6 @@ Link chơi: https://lethienkhoi.github.io/cho-noi-mien-tay/ · Code: github.com/
 - `version.json` + đoạn đầu index.html: có bản mới thì trang tự tải lại một lần; dữ liệu và hình cũng gắn ?v=.
 
 ## 2026-12-24
-- Màn mở đầu: bài Hồn Quê (Linda) qua trình phát nhúng chính thức của TikTok (`src/ui/title-song.js`), có tiếng từ cú chạm đầu tiên, gỡ hẳn khi bấm Bắt đầu. TikTok không ra tiếng sau 4 s thì phát nhạc tự soạn. Lúc chơi: `tracks` trong playlist.json.
+- Màn mở đầu: nhạc tự soạn (`title` trong playlist.json), bắt đầu từ cú chạm đầu tiên; bấm Bắt đầu thì chuyển sang `tracks`. Khôi không muốn nhúng TikTok. Muốn đổi thành bài khác cần file nhạc có quyền dùng.
 - Trong app (Instagram, Zalo…): nút chính là Mở bằng Chrome, chưa tải bộ nghe cho tới khi bấm "Vẫn thử ở đây".
 - Hình: nạp 6 cái một lúc, tự thử lại 4 lần, thiếu vài hình thì tải ngầm, không chặn màn.

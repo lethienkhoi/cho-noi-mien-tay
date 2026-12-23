@@ -1,18 +1,17 @@
 // Khởi động game: nạp dữ liệu + sprite, nối Game <-> Renderer <-> UI, vòng lặp requestAnimationFrame.
 // Mọi đường dẫn đều tương đối để chạy được trong thư mục con của GitHub Pages.
-import { CONFIG } from './config.js?v=a257071f';
-import { Assets } from './game/assets.js?v=a257071f';
-import { Game } from './game/game.js?v=a257071f';
-import { Renderer } from './game/renderer.js?v=a257071f';
-import { Hud } from './ui/hud.js?v=a257071f';
-import { Panel } from './ui/panel.js?v=a257071f';
-import { Screens } from './ui/screens.js?v=a257071f';
-import { SpeechInput, speechSupport } from './speech/recognizer.js?v=a257071f';
-import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=a257071f';
-import { VoiceControl } from './speech/voice.js?v=a257071f';
-import { TitleSong } from './ui/title-song.js?v=a257071f';
-import { sfx } from './game/sfx.js?v=a257071f';
-import { SoundButton } from './ui/sound-button.js?v=a257071f';
+import { CONFIG } from './config.js?v=9e983217';
+import { Assets } from './game/assets.js?v=9e983217';
+import { Game } from './game/game.js?v=9e983217';
+import { Renderer } from './game/renderer.js?v=9e983217';
+import { Hud } from './ui/hud.js?v=9e983217';
+import { Panel } from './ui/panel.js?v=9e983217';
+import { Screens } from './ui/screens.js?v=9e983217';
+import { SpeechInput, speechSupport } from './speech/recognizer.js?v=9e983217';
+import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=9e983217';
+import { VoiceControl } from './speech/voice.js?v=9e983217';
+import { sfx } from './game/sfx.js?v=9e983217';
+import { SoundButton } from './ui/sound-button.js?v=9e983217';
 
 const VER = new URL(import.meta.url).search;          // ?v=… : dữ liệu, hình cùng phiên bản với code
 const app = document.getElementById('app');
@@ -288,6 +287,7 @@ async function boot() {
         asrUI(net ? 'Tải bộ nghe bị lỗi mạng. Kiểm tra mạng rồi bấm Thử lại.' : 'Máy chưa chạy được bộ nghe tiếng Việt. Bấm Thử lại hoặc mở bằng trình duyệt khác.', { cls: 'error', retry: true });
       }
     });
+    localAsr.replayLoad();
     btnAsrRetry.addEventListener('click', () => {
       if (speech.kind !== 'local') asrUI('Đang tải lại bộ nghe tiếng Việt… (vẫn chơi được bằng bộ nghe của trình duyệt)', { frac: 0 });
       else asrUI('Đang tải lại bộ nghe tiếng Việt…', { frac: 0 });
@@ -331,7 +331,7 @@ async function boot() {
   }
 
   function startRun() {
-    if (window.__choNoi && canListen() && !(btnStart.disabled && !screens.start.hidden)) { __choNoi.song.close(); sfx.setScene('game'); }
+    if (window.__choNoi && canListen() && !(btnStart.disabled && !screens.start.hidden)) { sfx.setScene('game'); }
     window.__started = true;                              // đang chơi thì không tự tải lại
     sfx.unlock();                                        // iOS: mở khoá âm thanh ngay trong cú bấm Bắt đầu / Chơi lại
     if (btnStart.disabled && !screens.start.hidden) return;
@@ -352,7 +352,7 @@ async function boot() {
     panel.show(false); hud.show(false);
     if (game.paused) game.resume();
     game.toTitle();
-    if (canListen()) { screens.showStart(game.best); __choNoi.song.open(true); sfx.setScene('title'); } else showNoSpeech();
+    if (canListen()) { screens.showStart(game.best); sfx.setScene('title'); } else showNoSpeech();
   }
   function showNoSpeech() { hud.show(false); panel.show(false); screens.showNoSpeech(support, pageUrl); }
   function resumeRun() {
@@ -393,12 +393,7 @@ async function boot() {
   const soundBtn = new SoundButton(document.getElementById('btn-sound'), sfx);
   screens.fireworks.onBoom = () => sfx.crackle();
   // chạm lần đầu ở bất kỳ đâu cũng mở khoá (nhạc màn bắt đầu chạy sau cú chạm đầu tiên)
-  const song = new TitleSong(document.getElementById('title-song'), sfx);
-  document.addEventListener('pointerdown', (e) => {
-    const starting = !!e.target.closest('#btn-start, .overlay, #btn-sound');
-    if (!starting) song.play();                          // chạm đầu tiên ở màn mở đầu: bài Hồn Quê bắt đầu
-    sfx.unlock();
-  }, { once: true, capture: true });
+  document.addEventListener('pointerdown', () => sfx.unlock(), { once: true, capture: true });
   document.addEventListener('visibilitychange', () => sfx.setHidden(document.hidden));
   window.addEventListener('pageshow', () => sfx.setHidden(document.hidden));
 
@@ -416,6 +411,14 @@ async function boot() {
   if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
   layout();
 
+  // mép trên thẻ chữ màn mở đầu (u), đo 4 lần mỗi giây
+  const startCard = document.querySelector('#screen-start .card'); let floorV = 0, floorAt = -1e9;
+  function titleFloor() {
+    const n = performance.now();
+    if (n - floorAt > 250) { floorAt = n; const r = startCard.getBoundingClientRect(); floorV = r.height ? (r.top - app.getBoundingClientRect().top) / renderer.unit : 0; }
+    return floorV;
+  }
+
   // ---- vòng lặp
   let last = performance.now(), paddleT = 0.5;
   function loop(now) {
@@ -423,7 +426,7 @@ async function boot() {
     if (dt > 0.05) dt = 0.05;          // tab vừa hiện lại / máy giật: không nhảy cóc
     if (document.hidden) dt = 0;
     game.update(dt);
-    renderer.titleShift = !song.el.hidden;                // chừa chỗ cho khung nhạc
+    if (game.state === 'title') renderer.titleFloor = titleFloor();   // ghe ở màn mở đầu luôn nằm trên thẻ chữ
     renderer.frame(dt);
     // mái chèo khua nước theo nhịp, chỉ khi đang chèo ghe (cấp 0) và ghe hàng đang tới
     if (game.state === 'playing' && !game.paused && !game.frozen && game.tier === 0 && dt > 0) {
@@ -440,7 +443,7 @@ async function boot() {
 
   screens.setLoading(null);
   app.classList.remove('is-loading');
-  if (canListen()) { screens.showStart(game.best); song.open(false); } else showNoSpeech();
+  if (canListen()) screens.showStart(game.best); else showNoSpeech();
   app.dataset.state = 'title';
 
   if (failed.length) {
@@ -458,7 +461,7 @@ async function boot() {
 
   // cho B4 và kiểm thử
   window.game = game;
-  window.__choNoi = { song, shot, paintShot, pickRoast, game, renderer, assets, panel, hud, screens, startRun, toTitle, speech, support, localAsr, webSpeech, localSup, sfx, soundBtn };
+  window.__choNoi = { shot, paintShot, pickRoast, game, renderer, assets, panel, hud, screens, startRun, toTitle, speech, support, localAsr, webSpeech, localSup, sfx, soundBtn };
 }
 
 boot().catch((e) => {
