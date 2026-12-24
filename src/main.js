@@ -1,17 +1,17 @@
 // Khởi động game: nạp dữ liệu + sprite, nối Game <-> Renderer <-> UI, vòng lặp requestAnimationFrame.
 // Mọi đường dẫn đều tương đối để chạy được trong thư mục con của GitHub Pages.
-import { CONFIG } from './config.js?v=ad597e5c';
-import { Assets } from './game/assets.js?v=ad597e5c';
-import { Game } from './game/game.js?v=ad597e5c';
-import { Renderer } from './game/renderer.js?v=ad597e5c';
-import { Hud } from './ui/hud.js?v=ad597e5c';
-import { Panel } from './ui/panel.js?v=ad597e5c';
-import { Screens } from './ui/screens.js?v=ad597e5c';
-import { SpeechInput, speechSupport } from './speech/recognizer.js?v=ad597e5c';
-import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=ad597e5c';
-import { VoiceControl } from './speech/voice.js?v=ad597e5c';
-import { sfx } from './game/sfx.js?v=ad597e5c';
-import { SoundButton } from './ui/sound-button.js?v=ad597e5c';
+import { CONFIG } from './config.js?v=782f5d94';
+import { Assets } from './game/assets.js?v=782f5d94';
+import { Game } from './game/game.js?v=782f5d94';
+import { Renderer } from './game/renderer.js?v=782f5d94';
+import { Hud } from './ui/hud.js?v=782f5d94';
+import { Panel } from './ui/panel.js?v=782f5d94';
+import { Screens } from './ui/screens.js?v=782f5d94';
+import { SpeechInput, speechSupport } from './speech/recognizer.js?v=782f5d94';
+import { LocalSpeechInput, SpeechSwitch, localAsrSupport } from './speech/local-asr.js?v=782f5d94';
+import { VoiceControl } from './speech/voice.js?v=782f5d94';
+import { sfx } from './game/sfx.js?v=782f5d94';
+import { SoundButton } from './ui/sound-button.js?v=782f5d94';
 
 const VER = new URL(import.meta.url).search;          // ?v=… : dữ liệu, hình cùng phiên bản với code
 const app = document.getElementById('app');
