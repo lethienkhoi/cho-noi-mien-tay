@@ -9,7 +9,7 @@
 //           {type:'result', id, text, ms, audioSec, at (giây âm thanh tính từ lúc mở micro, cuối đoạn), interval}
 /* global ChoNoiAsrCore, createChoNoiAsr */
 'use strict';
-importScripts('asr-core.js?v=0d537484');
+importScripts('asr-core.js?v=910d7a06');
 
 const SR = 16000;
 const FRAME = 320;                 // 20 ms
@@ -22,6 +22,7 @@ const HANGOVER_FRAMES = 30;        // 600 ms im lặng thì coi là hết tiến
 const PAUSE_FRAMES = 14;           // nghỉ ≥ 280 ms: chốt đoạn vừa đọc
 const TAIL_FRAMES = 8;             // im 160 ms: giải mã ngay, không chờ hết nhịp
 const MAX_SEG = 3.6 * SR;          // đọc liền một hơi: quá 3,6 s thì chốt tại chỗ nhỏ tiếng nhất
+const FORCE_AFTER = 2 * SR;
 const RING_SEC = 30;
 const CACHE_PREFIX = 'cho-noi-asr-';
 
@@ -73,6 +74,8 @@ function vad(x) {
     } else {
       voicedRun = 0; silentRun++;
       if (silentRun === TAIL_FRAMES || silentRun === PAUSE_FRAMES) hurry();
+      // nền ồn (chợ, quạt, nhạc) át ngưỡng: câu hiện ra đã lâu mà chưa mở được đoạn nào thì cứ nghe thử, đừng im re
+      if (ctx && ctx.seg < 0 && !speaking && rms > 0.004 && at - ctx.start > FORCE_AFTER) { ctx.seg = at - FORCE_AFTER; ctx.forced = at; schedule(); }
       if (speaking && silentRun >= HANGOVER_FRAMES) { speaking = false; postMessage({ type: 'activity', on: false }); }
     }
   }
@@ -120,6 +123,28 @@ function quietest(a, b) {
   return at;
 }
 
+function send(text, ms, len, end) {
+  text = text.replace(/\s+/g, ' ').trim();
+  if (text === ctx.lastText) return;
+  ctx.lastText = text;
+  postMessage({ type: 'result', id: ctx.id, text, ms: Math.round(ms), audioSec: +(len / SR).toFixed(2), at: +(end / SR).toFixed(2), interval: Math.round(gap) });
+}
+
+// Đoạn vừa chốt mà câu vẫn chưa qua: nghe lại đúng đoạn đó một lượt KHÔNG gợi ý. Với câu lẹo lưỡi, gợi ý đôi khi làm máy
+// bỏ dở giữa chừng; chữ nghe được ở lượt nào cũng tính. Chạy sau một nhịp: câu đã qua thì ctx đã đổi, khỏi tốn công.
+function second(x, first, end) {
+  const c = ctx, i = c.done.length - 1;
+  if (!c.hotwords) return;
+  setTimeout(() => {
+    if (ctx !== c || !engine) return;
+    const q = engine.decode(x, ''), t = q.text || '';
+    if (!t || t === first) return;
+    const d = c.done.slice(); d[i] = t;
+    send(d.join(' '), q.ms, x.length, end);
+    if (t.split(' ').length > first.split(' ').length) { c.done = d; if (c.seg < 0) c.hotwords = restHotwords(); }
+  }, 40);
+}
+
 function run() {
   timer = 0;
   if (!engine || !ctx || ctx.seg < 0) return;
@@ -130,19 +155,16 @@ function run() {
   // giải mã chậm thì giãn nhịp, không để dồn hàng
   gap = Math.min(MAX_GAP_MS, Math.max(MIN_GAP_MS, r.ms * 1.2));
   nextAt = Date.now() + gap;
-  const text = ctx.done.concat(r.text || []).join(' ');
-  if (text !== ctx.lastText) {
-    ctx.lastText = text;
-    postMessage({ type: 'result', id: ctx.id, text, ms: Math.round(r.ms), audioSec: +(x.length / SR).toFixed(2), at: +(end / SR).toFixed(2), interval: Math.round(gap) });
-  }
+  send(ctx.done.concat(r.text || []).join(' '), r.ms, x.length, end);
   if (silentRun >= PAUSE_FRAMES) {                       // người đọc đang nghỉ: chốt đoạn, đoạn sau tính từ tiếng kế tiếp
-    if (r.text) ctx.done.push(r.text);
+    ctx.done.push(r.text || '');
+    second(x, r.text || '', end);
     ctx.hotwords = restHotwords();
     ctx.start = end; ctx.seg = -1;
     return;
   }
   if (x.length > MAX_SEG) {                              // đọc liền một hơi: chốt, đoạn sau lùi về chỗ nhỏ tiếng nhất vừa qua
-    if (r.text) ctx.done.push(r.text);                   // (chữ ở chỗ nối có thể lặp lại — bộ chấm cho phép chữ thừa)
+    ctx.done.push(r.text || ''); second(x, r.text || '', end);   // (chữ ở chỗ nối có thể lặp lại — bộ chấm cho phép chữ thừa)
     ctx.hotwords = restHotwords();
     ctx.seg = quietest(end - 1.5 * SR, end - 0.5 * SR);
   }

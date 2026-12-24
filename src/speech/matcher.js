@@ -253,7 +253,7 @@ export class PhraseTracker {
   constructor(phrase) {
     let ct = normalizeWords(phrase.chinhTa), pa = normalizeWords(phrase.phienAm);
     if (pa.length !== ct.length) ct = pa;
-    this.ct = ct; this.pa = pa; this.n = ct.length;
+    this.ct = ct; this.pa = pa; this.n = ct.length; this.leo = !!phrase.leo;
     this.score = new Array(this.n).fill(0); this.dialect = false;
     this.soft = this.ct.map((w, i) => i === this.n - 1 && this.n >= 3 && (SOFT.has(w) || SOFT.has(this.pa[i])));
     this.plain = this.ct.every((w, i) => w === this.pa[i]);
@@ -297,7 +297,8 @@ export class PhraseTracker {
     for (let i = 0; i < this.n; i++) { if (this.soft[i] && !this.score[i]) continue; n++; last = i; if (this.score[i]) { k++; sum += this.score[i]; } }
     if (!n || !k) return false;
     const avg = sum / k, miss = n - k;
-    if (miss > Math.max(MAX_MISS(n), n >= 5 ? 1 : 0)) return false;
+    // câu lẹo lưỡi: chữ na ná nhau, máy hay nghe sót nên cho hụt khoảng 30%
+    if (miss > Math.max(MAX_MISS(n), n >= 5 ? 1 : 0, this.leo ? Math.floor(n * 0.3) : 0)) return false;
     if (n > 1 && !this.score[last] && !this.score[last - 1]) return false;     // chưa đọc tới cuối câu
     return avg >= TRACK_AVG;
   }

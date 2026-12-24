@@ -1,5 +1,5 @@
 // Chọn câu theo điểm, thời gian mỗi câu, tô đỏ chữ miền Tây.
-import { CONFIG } from '../config.js?v=0d537484';
+import { CONFIG } from '../config.js?v=910d7a06';
 
 export function levelForScore(score) {
   let lv = 1;

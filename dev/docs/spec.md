@@ -115,3 +115,5 @@ Link chơi: https://lethienkhoi.github.io/cho-noi-mien-tay/ · Code: github.com/
 - Popup "Miền Tây rặt nha!" (`drawPraise`) mỗi khi được +50. Tô đỏ nguyên chữ miền Tây (`WEST` trong phrases.js + chữ đọc trại).
 - Kho thêm: `4-them.txt`, `5-leo.txt` (lẹo lưỡi, cờ leo), `6-vongco.txt` (vọng cổ, hò, cờ vc; dấu = là lời Dạ cổ hoài lang 1919, còn lại tự viết). Tỉ lệ ra: vọng cổ ~1/6, lẹo lưỡi 12% → 35% (500 điểm) → hơn nửa (1000 điểm).
 - Chữ ký: made by #suzusocial.
+
+- 2026-12-24: Câu lẹo lưỡi: bỏ 51 câu máy nghe không ra ở cả hai tốc độ đọc thử (gồm "Lưỡi líu lo lẹo lẹo lộn lộn"); cho hụt tới ~30% số chữ; đoạn đã chốt mà chưa qua thì nghe lại một lượt không gợi ý. Micro im quá 2,5 s thì tự đánh thức/xin lại; nền ồn át ngưỡng quá 2 s thì vẫn nghe thử.

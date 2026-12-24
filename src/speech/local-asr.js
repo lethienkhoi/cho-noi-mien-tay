@@ -63,7 +63,7 @@ export class LocalSpeechInput extends EventTarget {
     }
     if (!this.worker) {
       try {
-        this.worker = new Worker(new URL('asr-worker.js?v=0d537484', HERE));
+        this.worker = new Worker(new URL('asr-worker.js?v=910d7a06', HERE));
       } catch (e) {
         this.loadState = 'error';
         this.emit('load-error', { code: 'init', message: String(e.message || e) });
@@ -145,7 +145,7 @@ export class LocalSpeechInput extends EventTarget {
     const constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } };
     navigator.mediaDevices.getUserMedia(constraints).then(async (stream) => {
       if (!this.want) { stream.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {}); this.state = 'idle'; return; }
-      await ctx.audioWorklet.addModule(new URL('mic-worklet.js?v=0d537484', HERE));
+      await ctx.audioWorklet.addModule(new URL('mic-worklet.js?v=910d7a06', HERE));
       const src = ctx.createMediaStreamSource(stream);
       const node = new AudioWorkletNode(ctx, 'cho-noi-mic', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' });
       node.port.onmessage = (e) => this.onAudio(e.data);
@@ -168,15 +168,34 @@ export class LocalSpeechInput extends EventTarget {
 
   onListening() {
     if (!this.want || this.state === 'running') return;
-    this.state = 'running';
+    this.state = 'running'; this.watch();
     // chơi tiếp giữa chừng một câu: đặt lại câu đó (âm thanh tính từ lúc nghe lại)
     if (this.ctxPhrase && !this.curId) this.setContext(this.ctxPhrase, { maxSec: this.ctxMax });
     this.emit('listening');
   }
 
   onAudio(samples) {
+    let live = false; for (let i = 0; i < samples.length; i += 7) if (samples[i] !== 0) { live = true; break; }
+    if (live) this.lastSound = Date.now();         // micro hỏng/bị hệ thống tắt tiếng thì chỉ ra toàn số 0
     if (!this.want || !this.worker) return;
     this.worker.postMessage({ type: 'audio', samples }, [samples.buffer]);
+  }
+
+  // Canh micro: đang chơi mà quá 2,5 s không có âm thanh nào (cuộc gọi, Siri, đổi tai nghe, máy tự tắt micro)
+  // thì đánh thức lại; vẫn im thì xin lại micro. Câu đang đọc được đặt lại nên chơi tiếp bình thường.
+  watch() {
+    clearInterval(this.watchTimer); this.lastSound = Date.now(); let lastTick = Date.now();
+    this.watchTimer = setInterval(() => {
+      const now = Date.now(), frozen = now - lastTick > 2000; lastTick = now;
+      if (!this.want || this.state !== 'running') { clearInterval(this.watchTimer); return; }
+      if (frozen || document.hidden) { this.lastSound = now; return; }
+      const quiet = now - this.lastSound;
+      if (quiet < 2500) return;
+      if (this.audio && this.audio.ctx.state !== 'running' && quiet < 4000) { this.audio.ctx.resume().catch(() => {}); return; }
+      if (now - (this.lastRemic || 0) < 8000) return;
+      this.lastRemic = now; console.info('[cho-noi] micro im', quiet, 'ms: xin lại');
+      this.dropAudio(); this.state = 'idle'; this.start({ gesture: false });
+    }, 700);
   }
 
   fail(code, e) {
