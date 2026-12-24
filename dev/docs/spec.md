@@ -111,3 +111,7 @@ Link chơi: https://lethienkhoi.github.io/cho-noi-mien-tay/ · Code: github.com/
 - (tối) Điểm: qua ghe +100, đọc đúng giọng miền Tây +50 (trước +200). Mốc mức khó 0/500/1000/1600/2300.
 - Câu còn bình thường được thêm 1–2 từ miền Tây bằng `dev/tools/them_giong.py` ("Cho tui xoài cát", "Ai bánh tét hông"); ca dao, tục ngữ giữ nguyên. Mức 1 giờ là ≤ 4 chữ. bưởi→bửi, tươi→tưi, chỉ "ười"→"ừ".
 - Bộ chấm: `soundSim()` so theo âm (phụ âm, vần, đuôi, dấu), tiếng đuôi nhẹ (nghen, nè, hông…) thiếu vẫn qua, câu ≥ 5 chữ được sót 1. Gợi ý cho máy nghe chỉ dùng chữ đang hiện, điểm gợi ý 3,5.
+- (24/12 chiều) Độ dài câu theo điểm tăng đều (`WORDS_AT`): <500 2–4 chữ, 1000 ~8, 2000 ~14, 3000 ~20, 4000 ~25. Từ 1000 điểm giây mỗi chữ rút dần mãi (`HARD_*`).
+- Popup "Miền Tây rặt nha!" (`drawPraise`) mỗi khi được +50. Tô đỏ nguyên chữ miền Tây (`WEST` trong phrases.js + chữ đọc trại).
+- Kho thêm: `4-them.txt`, `5-leo.txt` (lẹo lưỡi, cờ leo), `6-vongco.txt` (vọng cổ, hò, cờ vc; dấu = là lời Dạ cổ hoài lang 1919, còn lại tự viết). Tỉ lệ ra: vọng cổ ~1/6, lẹo lưỡi 12% → 35% (500 điểm) → hơn nửa (1000 điểm).
+- Chữ ký: made by #suzusocial.

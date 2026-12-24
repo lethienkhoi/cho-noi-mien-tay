@@ -63,7 +63,7 @@ export class LocalSpeechInput extends EventTarget {
     }
     if (!this.worker) {
       try {
-        this.worker = new Worker(new URL('asr-worker.js?v=782f5d94', HERE));
+        this.worker = new Worker(new URL('asr-worker.js?v=0d537484', HERE));
       } catch (e) {
         this.loadState = 'error';
         this.emit('load-error', { code: 'init', message: String(e.message || e) });
@@ -145,7 +145,7 @@ export class LocalSpeechInput extends EventTarget {
     const constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } };
     navigator.mediaDevices.getUserMedia(constraints).then(async (stream) => {
       if (!this.want) { stream.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {}); this.state = 'idle'; return; }
-      await ctx.audioWorklet.addModule(new URL('mic-worklet.js?v=782f5d94', HERE));
+      await ctx.audioWorklet.addModule(new URL('mic-worklet.js?v=0d537484', HERE));
       const src = ctx.createMediaStreamSource(stream);
       const node = new AudioWorkletNode(ctx, 'cho-noi-mic', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' });
       node.port.onmessage = (e) => this.onAudio(e.data);

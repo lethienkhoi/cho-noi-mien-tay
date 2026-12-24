@@ -1,17 +1,14 @@
 // Hằng số chỉnh game (B3). Đơn vị toạ độ: "u" = 1px của khung thiết kế rộng 390 (như keyframe pv1).
 export const CONFIG = {
   // ---- thời gian mỗi câu (B5: nhanh hơn, có sàn cho máy nhận giọng kịp trả kết quả)
-  // T = max(SÀN, (TIME_BASE + TIME_PER_WORD x số chữ) x hệ số giảm theo số ghe đã qua).
+  // T = (TIME_BASE + TIME_PER_WORD x số chữ) x hệ số giảm theo số ghe đã qua; từ HARD_FROM điểm hai hằng số này rút dần.
   // T là thời gian thanh đỏ chạy hết = lúc ghe hàng tới SÁT MŨI ghe mình. Sau đó còn TIME_GRACE ân hạn
   // (ghe hàng nhích nốt khoảng cách cuối) rồi mới đụng: đọc khớp trong ân hạn vẫn nhảy.
   // 2026-11-17 (lần 2): Khôi thấy vẫn nhanh -> 2,6s + 0,8s/chữ, giảm 1%/ghe tới 70%, sàn 2,2s + 0,35s/chữ; ân hạn 0,4s.
-  // Ví dụ (chưa tính ân hạn): câu 2 chữ 4,2s -> 2,9s; câu 6 chữ 7,4s -> 5,2s; câu 15 chữ 14,6s -> 10,2s.
   TIME_BASE: 2.6,           // giây, lúc mới vào
   TIME_PER_WORD: 0.8,      // giây cho mỗi chữ (âm tiết) của câu phiên âm, lúc mới vào
   TIME_DECAY_PER_PASS: 0.01, // mỗi ghe qua được, thời gian còn (1 - n*decay)
-  TIME_MIN_FACTOR: 0.7,     // không nhanh hơn 70% thời gian gốc (sau 30 ghe)
-  TIME_FLOOR_BASE: 2.2,     // SÀN cứng: không dưới 2,2s + 0,35s/chữ
-  TIME_FLOOR_PER_WORD: 0.35,
+  TIME_MIN_FACTOR: 0.9,     // giảm theo ghe tối đa 10%; từ 1000 điểm xem HARD_*
   // Chờ người đang đọc (máy nghe iPhone trả chữ trễ): ghe hàng dừng sát mũi tối đa HOLD_MAX giây
   // nếu đã đọc đúng >= HOLD_MIN_FRAC số chữ và vừa có chữ đúng mới trong HOLD_FRESH giây.
   HOLD_MAX: 2.4,
@@ -21,8 +18,12 @@ export const CONFIG = {
 
   // ---- level câu theo số ghe đã qua: qua >= mốc thì mở level kế (level 5 chưa có câu -> lấy level cao nhất có sẵn)
   // 2026-12-23 (Khôi): tính theo ĐIỂM. Dưới 500 điểm toàn câu ngắn 2–3 chữ, từ 500 câu bắt đầu dài ra.
-  LEVEL_SCORE: [0, 500, 1000, 1600, 2300],
-  LOWER_LEVEL_CHANCE: 0.2,  // thỉnh thoảng lấy câu level thấp hơn cho đỡ ngộp
+  LEVEL_SCORE: [0, 500, 1000, 1600, 2300],   // chỉ để ghi nhãn mức; độ dài câu theo WORDS_AT
+  // 2026-12-24 (Khôi): số chữ của câu theo điểm, tăng đều chứ không nhảy bậc. Từ 1000 điểm mỗi ghe dài thêm ~1 chữ.
+  // [điểm, số chữ]: giữa hai mốc thì nội suy. Dưới 500: câu 2–4 chữ.
+  WORDS_AT: [[500, 5], [1000, 7.5], [2000, 14], [3000, 20], [4000, 25]],
+  // giây mỗi câu từ 1000 điểm: rút dần mãi, mỗi chữ từ 0,8s xuống sát 0,34s (người đọc lẹ ~0,2s/chữ, chừa cho máy nghe)
+  HARD_FROM: 1000, HARD_SPAN: 1500, HARD_BASE: 1.5, HARD_PER_WORD: 0.34,
   AVOID_RECENT: 6,          // không ra câu na ná (chung từ 2 chữ) với N câu gần nhất
   SEEN_KEY: 'choNoiMienTay.seen.v1', // các câu đã gặp, nhớ giữa các ván
 
@@ -61,6 +62,9 @@ export const CONFIG = {
   CRASH_TO_RESULT: 1.6,     // giây trước khi hiện bảng kết quả
   SHAKE_TIME: 0.35,
   CRASH_SNAP_T: 0.42,       // giây sau va chạm thì chụp ảnh cho bảng kết quả (RẦM!, nhân vật đang văng, bong bóng chửi đã nảy xong)
+
+  // ---- chữ to khi được thưởng giọng miền Tây
+  PRAISE_TIME: 1.35,
 
   // ---- bong bóng chửi
   TAUNT_HOLD: 1.4,          // giây giữ bong bóng (chưa tính lúc mờ đi)

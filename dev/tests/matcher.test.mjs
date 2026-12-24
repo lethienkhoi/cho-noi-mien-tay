@@ -196,3 +196,13 @@ test('24. nghe chệch âm gần, nuốt tiếng đuôi vẫn qua; đọc sai m�
   assert.equal(go('Ai bánh pía hông', 'Ai bánh pía không', 'ai bánh tía hùng'), true);
   for (const [a, b, h] of [['Con cá gô bỏ dô gổ', 'Con cá rô bỏ vô rổ', 'con cá lóc bỏ trong nồi'], ['Dô ăn bánh bò', 'Vô ăn bánh bò', 'vô ăn bánh xèo'], ['Cà phê đá nè', 'Cà phê đá nè', 'cà phê sữa nè'], ['Lẩu cá linh nghen', 'Lẩu cá linh nghen', 'lẩu cua đồng nghen']]) assert.equal(go(a, b, h), false, h);
 });
+
+test('25. từ 1000 điểm câu dài dần, giây mỗi chữ rút dần', async () => {
+  const { roundTime, wordRange } = await import('../../src/game/phrases.js');
+  let w = 0, per = 9;
+  for (const s of [1000, 1500, 2000, 2500, 3000, 4000, 6000]) {
+    const hi = wordRange(s)[1], n = 12, t = roundTime({ phienAm: Array(n).fill('a').join(' ') }, 8, s) / n;
+    assert.ok(hi >= w && t < per, String(s)); w = hi; per = t;
+  }
+  assert.deepEqual(wordRange(0), [2, 4]);
+});

@@ -1,7 +1,7 @@
 // Khung chữ dưới: phiên âm to (âm đổi tô đỏ) + chính tả nhỏ trong ngoặc + thanh thời gian
 // + dòng "Đang nghe: …" (B4) và tô dần các chữ đã đọc đúng. Không bao giờ hiện câu kế tiếp.
-import { phoneticSegments } from '../game/phrases.js?v=782f5d94';
-import { CONFIG } from '../config.js?v=782f5d94';
+import { phoneticSegments } from '../game/phrases.js?v=0d537484';
+import { CONFIG } from '../config.js?v=0d537484';
 
 // cỡ chữ (px ở khung 390) theo độ dài câu phiên âm
 function fontSizeFor(text) {
@@ -11,7 +11,8 @@ function fontSizeFor(text) {
   if (n <= 24) return 38;
   if (n <= 36) return 32;
   if (n <= 60) return 27;
-  return 23;
+  if (n <= 95) return 23;
+  return 20;
 }
 
 // tên ghe trên bảng gỗ
@@ -52,6 +53,7 @@ export class Panel {
     });
     this.gotKey = '';
     this.small.textContent = `(${p.chinhTa})`;
+    this.small.classList.toggle('is-long', p.chinhTa.length > 80);
     this.small.hidden = p.chinhTa === p.phienAm;      // chữ giống chính tả thì khỏi lặp lại
     this.el.style.setProperty('--fs', size || fontSizeFor(p.phienAm));
     this.small.style.fontSize = p.chinhTa.length > 36 ? 'calc(16px * var(--u))' : '';

@@ -1,6 +1,6 @@
 // Vẽ cảnh bằng Canvas 2D từ sprite đã nướng sẵn (xem assets.js).
 // Toạ độ thế giới: đơn vị u (khung thiết kế rộng 390u như keyframe), chiều cao = chiều cao màn / tỉ lệ.
-import { CONFIG } from '../config.js?v=782f5d94';
+import { CONFIG } from '../config.js?v=0d537484';
 
 const DEG = Math.PI / 180;
 
@@ -163,16 +163,17 @@ export class Renderer {
   onMatched(gained, dialect) {
     const h = this.game.heroPos;
     this.splash(h.x, h.y, 10, 0.8);
+    if (dialect) { this.praise = { t: 0, gained }; return; }
     this.floats.push({ text: '+' + gained, x: h.x + 14, y: h.y - 178, t: 0, col: dialect ? '#ffd23f' : '#ffffff' });
   }
   onLand() { const h = this.game.heroPos; this.splash(h.x, h.y, 20, 1.05); this.squash = 0.32; }
   onTier(tier, name) {
-    this.banner = { t: 0, name };
+    this.praise = null; this.banner = { t: 0, name };
     this.prevScene = this.scene; this.scene = Math.min(tier, CONFIG.SCENES.length - 1); this.sceneT = 0;
     const cols = ['#ffd23f', '#e8402a', '#3fd0c9', '#ff7ac6', '#7be36b', '#fff7e3'];
     for (let i = 0; i < 46; i++) this.fx.push({ kind: 'conf', x: this.W / 2 + (Math.random() - 0.5) * 120, y: 226, vx: (Math.random() - 0.5) * 420, vy: -130 - Math.random() * 260, r: 3 + Math.random() * 3.5, c: cols[i % 6], rot: Math.random() * 6, t: 0, life: 1.7 + Math.random() * 0.5 });
   }
-  onCrash() { this.banner = null; this.floats = []; }
+  onCrash() { this.praise = null; this.banner = null; this.floats = []; }
   drawFx(dt) {
     const c = this.ctx;
     for (const p of this.fx) {
@@ -228,6 +229,26 @@ export class Renderer {
     const c = this.ctx, a = b.t > 1.75 ? Math.max(0, 1 - (b.t - 1.75) / 0.35) : 1, s = b.t < 0.28 ? easeOutBack(b.t / 0.28) : 1, cx = this.W / 2, cy = 226;
     c.save(); c.globalAlpha = a * 0.5; c.translate(cx, cy); c.rotate(b.t * 0.5); c.fillStyle = '#ffe58a';
     for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(-17, -150 * s); c.lineTo(17, -150 * s); c.fill(); }
+    c.restore();
+  }
+  // chữ to giữa màn khi được thưởng giọng miền Tây
+  drawPraise(dt) {
+    const b = this.praise; if (!b) return;
+    b.t += dt; const L = CONFIG.PRAISE_TIME; if (b.t >= L) { this.praise = null; return; }
+    const c = this.ctx, inn = b.t < 0.3 ? easeOutBack(b.t / 0.3) : 1, a = b.t > L - 0.25 ? (L - b.t) / 0.25 : 1;
+    const cx = this.W / 2, cy = 152;
+    c.save(); c.globalAlpha = a; c.translate(cx, cy); c.scale(inn, inn); c.rotate((-5 + Math.sin(b.t * 16) * 1.6 * Math.max(0, 1 - b.t * 1.4)) * DEG);
+    c.fillStyle = '#ffe58a'; c.save(); c.globalAlpha = a * 0.55; c.rotate(b.t * 0.7);
+    for (let i = 0; i < 14; i++) { c.rotate(Math.PI / 7); c.beginPath(); c.moveTo(0, 0); c.lineTo(-13, -172); c.lineTo(13, -172); c.fill(); }
+    c.restore();
+    c.textAlign = 'center'; c.lineJoin = 'round';
+    const line = (t, y, px, col) => {
+      c.font = `800 ${px}px 'Baloo 2', sans-serif`; c.lineWidth = 15; c.strokeStyle = OUT; c.strokeText(t, 0, y + 4); c.strokeText(t, 0, y);
+      c.lineWidth = 6; c.strokeStyle = '#fff'; c.strokeText(t, 0, y); c.fillStyle = col; c.fillText(t, 0, y);
+    };
+    line('Miền Tây', -4, 66, '#e8402a'); line('rặt nha!', 54, 62, '#f2a51c');
+    c.translate(146, 44); c.rotate(10 * DEG); c.fillStyle = '#0b7a4b'; c.strokeStyle = OUT; c.lineWidth = 3.4;
+    c.beginPath(); c.arc(0, 0, 29, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.font = "800 20px 'Baloo 2', sans-serif"; c.fillText('+' + b.gained, 0, 7);
     c.restore();
   }
   drawBanner(dt) {
@@ -361,6 +382,7 @@ export class Renderer {
     // trên cùng: chữ RẦM! và bong bóng chửi (không bị tiền cảnh che)
     if (g.crash && (g.state === 'crash' || g.state === 'over')) this.drawBoom(g.crash);
     for (const b of g.taunts) this.drawTaunt(b);
+    this.drawPraise(live ? dt : 0);
     this.drawBanner(live ? dt : 0);
   }
 

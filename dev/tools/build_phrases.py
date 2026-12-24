@@ -62,11 +62,12 @@ def phien_am(s):
 def main():
     out, seen, bad, k = [], {}, [], 0
     for f in sorted(glob.glob(os.path.join(ROOT, 'dev/data/cau/*.txt'))):
-        st = None
+        st = None; leo = os.path.basename(f).startswith('5-')
         for line in U.normalize('NFC', open(f, encoding='utf-8').read()).split('\n'):
             if line.startswith('## '): st = line[3:].strip(); continue
             if line.startswith('#') or not line.strip(): continue
             for p in (x.strip() for x in line.split('|')):
+                raw = p.startswith('='); p = p.lstrip('=')
                 ws = words(p); key = ' '.join(ws)
                 if not p or p.lower() in DROP or key in seen: continue
                 seen[key] = 1
@@ -77,12 +78,12 @@ def main():
                     if ini in ('c', 'g', 'ng') and nuc[0] in 'eêiy' and d not in ('gi', 'gì'): bad.append((w, p))
                     if ini in ('k', 'gh', 'ngh') and nuc[0] not in 'eêiy': bad.append((w, p))
                     if coda in ('c', 'ch', 'p', 't') and not re.search('[\u0301\u0323]', U.normalize('NFD', w)): bad.append((w, p))
-                if phien_am(p) == p: p = them(p, st, st); ws = words(p); key = ' '.join(ws)
+                if phien_am(p) == p and not leo and not os.path.basename(f).startswith('6-'): p = them(p, st, st); ws = words(p); key = ' '.join(ws)
                 if key in seen and seen[key] == 2: continue
                 seen[key] = 2
                 s = st
                 if st == 'any': s = OTHER[k % len(OTHER)]; k += 1
-                out.append({'id': 100 + len(out), 'stall': s, 'chinhTa': p, 'phienAm': phien_am(p), 'level': level(len(ws))})
+                out.append({'id': 100 + len(out), 'stall': s, 'chinhTa': p, 'phienAm': p if raw else phien_am(p), 'level': level(len(ws)), 'words': len(ws), **({'leo': 1} if leo else {}), **({'vc': 1} if os.path.basename(f).startswith('6-') else {})})
     old = json.load(open(os.path.join(ROOT, 'data/phrases.json'), encoding='utf-8'))
     new = {'_note': 'Sinh bởi dev/tools/build_phrases.py từ dev/data/cau/*.txt. Sửa câu ở đó rồi chạy lại, đừng sửa tay mục phrases.',
            'rules': 'tr→ch, v→d, r→g (trừ trước i, e, ê), ười→ừ, ươi→ưi, uôi→ui, iêu→iu; ' + ', '.join(f'{a}→{b}' for a, b in WORD.items())}
